@@ -142,8 +142,205 @@
       },
       "beziehungen": [
         {
-          "art": "nutzt",
+          "art": "has_endpoint_slice",
+          "ziel": "slice",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "backend_ref",
+          "ziel": "pod",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "replicaset",
+      "typ": "replicaset",
+      "name": "Knowledge ReplicaSet",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {
+        "replicas": 2
+      },
+      "beziehungen": [
+        {
+          "art": "owned_by",
           "ziel": "deployment",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "enthalten_in",
+          "ziel": "ns",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "pod",
+      "typ": "pod",
+      "name": "Knowledge API pod",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "Running",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "owned_by",
+          "ziel": "replicaset",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "läuft_auf",
+          "ziel": "node",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "enthalten_in",
+          "ziel": "ns",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "uses_claim",
+          "ziel": "claim",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "ingress",
+      "typ": "ingress",
+      "name": "Knowledge ingress",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "backend_ref",
+          "ziel": "service",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "enthalten_in",
+          "ziel": "ns",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "slice",
+      "typ": "endpoint-slice",
+      "name": "Knowledge endpoints",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "backend_ref",
+          "ziel": "pod",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "owned_by",
+          "ziel": "service",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "enthalten_in",
+          "ziel": "ns",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "claim",
+      "typ": "pvc",
+      "name": "Knowledge disk claim",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "Bound",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "bound_to",
+          "ziel": "pv",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "enthalten_in",
+          "ziel": "ns",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "pv",
+      "typ": "pv",
+      "name": "Knowledge disk",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "Bound",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "enthalten_in",
+          "ziel": "cluster",
           "nachweis": "konfiguriert"
         }
       ],

@@ -18,6 +18,12 @@ const context=vm.createContext({document:doc,Node:E,requestAnimationFrame:()=>{}
 const js=html.match(/^<script id="explorer-runtime">(.*?)^<\/script>/ms)[1];
 vm.runInContext(js+`
 for(const [v] of VIEWS){navigate(v);assert.ok($("view").children.length, v);}
+if(D.objects.some(o=>o.name==="Knowledge ingress")){
+ const routes=topologyPaths(D.objects,"backends").paths;
+ assert.ok(routes.some(p=>p.ids.map(id=>byId.get(id).type).join(",")==="ingress,service,endpoint-slice,pod"));
+ assert.ok(topologyPaths(D.objects,"ownership").paths.some(p=>p.ids.map(id=>byId.get(id).type).join(",")==="pod,replicaset,deployment"));
+ assert.ok(topologyPaths(D.objects,"dependencies").paths.some(p=>p.ids.map(id=>byId.get(id).type).join(",")==="pod,pvc,pv"));
+}
 for(const snapshot of D.snapshots){state.scope=snapshot.id;for(const [v] of VIEWS)navigate(v);}
 state.scope="";state.query="not present";for(const [v] of VIEWS)navigate(v);
 state.query="";if(D.objects.length){openDrawer(D.objects[0].id);assert.ok($("drawer").children.length);closeDrawer();navigate("share");shareSetObjects([D.objects[0].id],true);assert.equal(getProjection().objects.length,1);shareSetObjects([D.objects[0].id],false);assert.equal(getProjection().objects.length,0);}

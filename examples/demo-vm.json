@@ -474,6 +474,125 @@
       "luecken": []
     },
     {
+      "id": "agent-container",
+      "typ": "container",
+      "name": "Agent gateway",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "running",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "enthalten_in",
+          "ziel": "docker",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "uses_image",
+          "ziel": "gateway-image",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "attached_to",
+          "ziel": "agent-net",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "mounts_volume",
+          "ziel": "agent-volume",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "gateway-image",
+      "typ": "image",
+      "name": "example/gateway:1.0",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "enthalten_in",
+          "ziel": "docker",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "agent-net",
+      "typ": "netzwerk",
+      "name": "Agent bridge",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {
+        "driver": "bridge"
+      },
+      "beziehungen": [
+        {
+          "art": "enthalten_in",
+          "ziel": "docker",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "agent-volume",
+      "typ": "volume",
+      "name": "Workspace volume",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {
+        "driver": "local"
+      },
+      "beziehungen": [
+        {
+          "art": "enthalten_in",
+          "ziel": "docker",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
       "id": "repo",
       "typ": "repository",
       "name": "Research workspace",

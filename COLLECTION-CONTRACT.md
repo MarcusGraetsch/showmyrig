@@ -54,6 +54,7 @@ The compatibility format is KATASTER-1, with `objekte`, `catalog_status`, `befun
 - IDs must be stable and unique within a source. Distinguish system-wide and user systemd units.
 - Represent hosts, cluster, nodes, namespaces, workloads, runtimes, services and agents as separate entities. Do not confuse installed and running.
 - Configuration relationships such as `allows_skill`, `configured_model`, `registered_with`, `configured_in`, `configured_for` and `configured_skill` do not imply execution. `located_on` is an explicit operator-supplied host association.
+- `owned_by`, `backend_ref`, `has_endpoint_slice`, `uses_claim`, `bound_to`, `uses_image`, `attached_to` and `mounts_volume` are typed references, not proof of traffic, access or successful execution.
 - Capture explicit directed relationships. If the target was not collected, record an evidence gap, not an invented edge.
 - Do not merge sources by matching names. Assign source aliases intentionally.
 - Distinguish documented, configured, observed, inferred and unknown. The renderer cannot verify the truth of input evidence.
@@ -77,8 +78,8 @@ Full anonymization is not claimed: selected strings and relationship patterns ma
 | Adapter | Current state / future metadata |
 |---|---|
 | Linux | Basic platform / logical CPU / memory; optional dpkg and systemd system unit-file status |
-| Kubernetes | Explicit-context metadata columns; namespaces, nodes, common workloads and pod placement |
-| Docker/Podman | Container/image digest, volumes, networks, limits; metadata only |
+| Kubernetes | Explicit scoped field templates; UID-verified owner and EndpointSlice Pod references, Ingress backends, PVC/PV references |
+| Docker/Podman | Experimental explicit-engine metadata, container state, image IDs (matched internally), networks and named volumes; metrics/limits future work |
 | Hermes/OpenClaw | Experimental selected-home metadata, explicit profile/agent, skill/plugin/MCP/model bindings and automation schedules; actual runtime activity, toolsets and approvals remain future work |
 | Codex/Claude Code | Configured agents, tools, plugins, hooks and permissions |
 | Git/IaC | Repository-to-build-to-deployment relationships |

@@ -20,3 +20,6 @@ cluster*.json
 agents*.json
 *-inventory.json
 private-snapshots/
+docker*.json
+podman*.json
+containers*.json

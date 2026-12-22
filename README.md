@@ -17,7 +17,7 @@ python3 -m showmyrig.build \
   -o demo-local.html
 ```
 
-Open the file in a browser. The included `demo.html` is a synthetic two-source example (26 objects and 33 explicit relationships).
+Open the file in a browser. The included `demo.html` is a synthetic two-source example (36 objects and 55 explicit relationships).
 
 Import your existing KATASTER-1 inventory:
 
@@ -44,7 +44,36 @@ python3 -m showmyrig.collect_k8s --alias cluster-lab --context YOUR_CONTEXT --ou
 python3 -m showmyrig.build --source linux-lab=linux-full.json --source cluster-lab=cluster.json -o private.local.html
 ```
 
-The Linux adapter queries basic OS and logical CPU/memory metadata; optional package and unit-file names and versions/enablement are not proof that a process is active. The Kubernetes adapter queries only selected metadata columns from namespaces, nodes and common workloads, pods, services and ingresses. It records explicitly supplied namespace / node memberships when the targets were included. It neither requests Secret resources nor stores full Kubernetes objects, environment values, pod logs or config contents. `kubectl` itself authenticates using its configured credentials; use a trusted installation, authorized context and read-only identity. Queries may be denied, and coverage remains partial. No sudo or unsolicited network scan. Adapter tests use simulated responses; no actual cluster was contacted during development.
+The Linux adapter queries basic OS and logical CPU/memory metadata; optional package and unit-file names and versions/enablement are not proof that a process is active. The Kubernetes adapter queries only selected fields and explicit references from namespaces, nodes, common workloads, pods, services, ingresses, EndpointSlices, PVCs and PVs. Ownership and endpoint Pod identities are matched against collected UIDs; no name-based owner guessing. Ingress/Service backend references do not establish that traffic is flowing.
+
+For limited Kubernetes permissions or a namespace-specific report:
+
+```bash
+python3 -m showmyrig.collect_k8s --alias research --context YOUR_CONTEXT \
+  --namespace research --namespace tools -o private-snapshots/cluster-research.json
+```
+
+With selected namespaces, cluster-wide nodes and persistent volumes are skipped by default; use `--cluster-resources` only with appropriate authorization. Neither raw Kubernetes objects nor Secret resources, environments, logs, IP addresses, Ingress hosts/paths or arbitrary labels are emitted.
+
+### Docker and Podman (experimental)
+
+Select a known authorized engine rather than automatically searching for Docker sockets or remote hosts. This is separate from collecting the Linux host:
+
+```bash
+mkdir -p private-snapshots
+python3 -m showmyrig.collect_linux --alias rig-a -o private-snapshots/host.json
+python3 -m showmyrig.collect_containers --alias containers-a --engine docker \
+  --context default --host-source rig-a -o private-snapshots/docker.json
+# Alternatively, for local Podman:
+python3 -m showmyrig.collect_containers --alias containers-a --engine podman \
+  --local --host-source rig-a -o private-snapshots/podman.json
+python3 -m showmyrig.build --source rig-a=private-snapshots/host.json \
+  --source containers-a=private-snapshots/docker.json -o private.local.html
+```
+
+Use the Podman output path instead of Docker's if you chose Podman. For remote Podman use `--context CONNECTION` instead of `--local`. `--host-source` is an optional operator assertion of the matching physical/virtual host inventory, not automatic detection. Do not assign a remote engine to the local collector host. Engine access can be privileged; use only authorized, trusted clients and contexts, without sudo or automatic access grants.
+
+The collector uses fixed format templates to list containers, images, networks and named volumes and query explicit image IDs, network names and named-volume references from selected containers. It does not emit raw inspect output, IP addresses, bind-mount paths, mount destinations, environment variables, labels, commands or volume contents. See [Infrastructure adapter coverage](INFRASTRUCTURE-ADAPTERS.md) for precise support and validation limits.
 
 ### OpenClaw and Hermes (experimental)
 
@@ -101,6 +130,7 @@ The HTML renderer embeds the projected JSON and static application code only, ne
 ## Architecture views
 
 - System overview and evidence/collection coverage
+- Topology: distributed source links, workload ownership, ingress/EndpointSlice/Pod references, image/network/storage bindings
 - Deployment and distributed-source maps
 - Network and data-flow relationships
 - Agent platforms, agents, skills, plugins, models and tools
@@ -132,7 +162,7 @@ The Node tests cover the pure share projection, generated source isolation and a
 ## Roadmap
 
 - Expand and validate the experimental OpenClaw/Hermes adapters against real versioned deployments; add Codex and Claude Code metadata adapters.
-- Docker/Podman adapter and richer Kubernetes ownership/service relationships.
+- Validate Docker/Podman and Kubernetes adapters against actual versioned engines/clusters; expand runtime activity, network policy and resource metrics.
 - Stable canonical model and JSON Schema, richer graph layout and workflow swimlanes.
 - Per-view/published presets, owner review, comparison and SVG/PNG exports.
 - Optional community gallery, with no central service prerequisite.

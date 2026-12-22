@@ -29,10 +29,17 @@ const escaped=S.project(source,{...basic,objects:{"private-agent-id":{label:"sec
 assert.equal(escaped.objects[0].name,"[redacted]");assert(!S.jsonForScript(escaped).includes("</script><img"));
 assert.equal(JSON.parse(S.jsonForScript(escaped)).objects[1].name,"</script><img src=x onerror=alert(1)>");
 // 9. New collector semantics survive explicit sharing without converting permissions into uses.
-const agentRels=["configured_model","allows_skill","registered_with","configured_for","configured_skill","configured_in","located_on"];
+const agentRels=["configured_model","allows_skill","registered_with","configured_for","configured_skill","configured_in","located_on","owned_by","has_endpoint_slice","backend_ref","uses_claim","bound_to","uses_image","attached_to","mounts_volume"];
 const typed={...source,edges:agentRels.map(type=>({source:"private-agent-id",target:"private-skill-id",type,proof:"konfiguriert"}))};
 const typedShare=S.project(typed,{ids:basic.ids,edgeIndexes:agentRels.map((_,i)=>i)});
 assert.deepEqual(typedShare.edges.map(e=>e.type),agentRels);noLeak(typedShare);
+const runtime={...source,objects:[
+{...source.objects[0],type:"container",group:"Runtime",attributes:{driver:"bridge"}},
+{...source.objects[1],type:"volume",group:"Data & external"}],
+edges:[{source:"private-agent-id",target:"private-skill-id",type:"mounts_volume",proof:"konfiguriert"}]};
+const rt=S.project(runtime,{...basic,objects:{"private-agent-id":{attributeKeys:["driver"]}}});
+assert.equal(rt.objects[0].type,"container");assert.equal(rt.objects[1].type,"volume");
+assert.deepEqual(rt.objects[0].attributes,{driver:"bridge"});assert.equal(rt.edges[0].type,"mounts_volume");noLeak(rt);
 // 8. produce actual standalone share artifact using static parts from the built demo.
 const html=fs.readFileSync(path.resolve(__dirname,"../demo.html"),"utf8");
 const part=(id)=>{const a=html.match(new RegExp('^<script id="'+id+'">(.*?)^</script>',"ms"));assert(a,id);return a[1]};
@@ -42,4 +49,4 @@ for(const t of [hidden,"private-agent-id","private-machine-a","Rook Private Labe
 const embedded=JSON.parse(standalone.match(/<script id="inventory-data" type="application\/json">(.*?)<\/script>/s)[1]);assert.deepEqual(embedded,meta);
 assert.equal((standalone.match(/<script id="inventory-data" type="application\/json">/g)||[]).length,2,"one actual data block and one static generator string");
 if(process.argv[2]){fs.writeFileSync(process.argv[2]+".json",JSON.stringify(meta,null,2));fs.writeFileSync(process.argv[2]+".html",standalone)}
-console.log("9 selective-sharing scenarios passed (default deny, exact projection, links, boundary, attributes, name opt-in, escaping, HTML source isolation).");
+console.log("10 selective-sharing scenarios passed (default deny, exact projection, links, boundary, attributes, name opt-in, escaping, HTML source isolation).");

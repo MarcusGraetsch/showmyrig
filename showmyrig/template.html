@@ -20,6 +20,17 @@
 .share-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.share-metrics{grid-template-columns:1fr}}
 .automation-cell{min-width:145px;flex:1;padding:12px;border:1px solid var(--border,#293a4c);border-radius:8px;display:grid;align-content:start;gap:7px}.automation-cell>b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9daec0}.automation-cell small{display:block;overflow-wrap:anywhere}.automation-cell button{text-align:left;overflow-wrap:anywhere}
+/* Architecture-specific, compact reference paths and directional source cards. */
+.topo-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.topo-pair,.path-card{border:1px solid var(--border);background:#0e1925;border-radius:12px;padding:14px}
+.source-strip{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:12px}
+.source-box{min-width:0;background:#162b3c;border:1px solid #33536b;border-radius:9px;padding:14px;display:grid;gap:4px;overflow-wrap:anywhere}
+.source-box small,.source-arrow small{color:var(--muted);font-size:11px}.source-box strong{color:#dfefff;font-size:15px}
+.source-arrow{text-align:center;display:grid;gap:0;justify-items:center}.source-arrow b{font-size:28px;color:var(--accent);line-height:1}
+.topo-link-list{display:grid;gap:8px;margin-top:12px}.path-stack{display:grid;gap:10px}.path-track{display:flex;align-items:center;gap:12px;overflow-x:auto;padding-bottom:5px}
+.path-node{flex:0 0 170px;min-width:0;display:grid;gap:6px;align-content:center}.path-node .node{min-width:100%;width:100%;margin:0}.path-node>.badge{justify-self:start}
+.path-edge{flex:0 0 100px;text-align:center;display:grid;gap:2px;justify-items:center}.path-edge b{color:#70e1c4;font-size:24px;line-height:1}.path-edge small{font-size:10px;color:var(--muted);line-height:1.2}
+@media(max-width:600px){.source-strip{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.source-box{padding:9px}.source-box strong{font-size:12px}.path-node{flex-basis:145px}.path-edge{flex-basis:78px}}
 </style></head>
 <body><template id="app-shell"><div class="app"><aside class="side"><div class="brand"><div class="logo">S</div><div><strong>ShowMyRig</strong><small>Architecture Explorer</small></div></div><div class="nav-label">SYSTEM</div><nav class="nav" id="nav" aria-label="Views"></nav><div class="sidefoot"><b>● Offline · read-only</b><div>Static inventory, not live monitoring</div></div></aside><main class="main"><div class="topbar"><div class="eyebrow">Inventory / <span id="crumb">Overview</span></div><div class="controls"><label class="sr-only" for="scope">Snapshot</label><select id="scope"><option value="">All sources</option></select><label class="sr-only" for="search">Search</label><input id="search" type="search" placeholder="Search objects …"></div></div><div id="view"></div><div class="footer">ShowMyRig · Imported snapshots · Technical metadata can be sensitive. Review before sharing.</div></main></div><aside class="drawer" id="drawer" aria-label="Object details" aria-hidden="true"></aside></template>
 <script id="inventory-data" type="application/json">/*__DATA__*/</script>
@@ -34,7 +45,7 @@ const byId=new Map(D.objects.map(o=>[o.id,o]));
 const GROUPS=[
 ["Infrastructure","Infrastructure","▣","#8ebeff"],["Runtime","Software & runtime","▦","#77bafa"],["Agents","Agents & platforms","◉","#70e1c4"],["Capabilities","Skills, plugins & models","◇","#c6a9ff"],["Data & external","Data & external services","◫","#f6cb83"],["Workflows","Workflows & triggers","⇄","#8bbdff"],["Repositories","Repositories & CI/CD","⌘","#a8cddf"],["Governance","Controls & governance","⬡","#ffb5a6"],["Other","Other","○","#a2b3c5"]];
 const G=new Map(GROUPS.map(g=>[g[0],g]));
-const VIEWS=[["overview","Overview","◫"],["deployment","Deployment","▣"],["flows","Network & data flows","⇥"],["agents","Agent map","◉"],["workflows","Workflows","⇄"],["inventory","Inventory","▦"],["repos","Repositories","⌘"],["governance","Governance","⬡"],["resources","Resources","▥"],["quality","Data quality","◈"],["share","Share Studio","↗"]];
+const VIEWS=[["overview","Overview","◫"],["topology","Topology","⌘"],["deployment","Deployment","▣"],["flows","Network & data flows","⇥"],["agents","Agent map","◉"],["workflows","Workflows","⇄"],["inventory","Inventory","▦"],["repos","Repositories","⌘"],["governance","Governance","⬡"],["resources","Resources","▥"],["quality","Data quality","◈"],["share","Share Studio","↗"]];
 let state={view:"overview",scope:"",query:"",type:"",page:0,focus:null,drawer:null};
 let lastFocus=null;let graphSequence=0;const pageSize=25;
 function h(tag,attrs={},...children){const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v==null)continue;if(k==="class")el.className=v;else if(k==="style")Object.assign(el.style,v);else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else el.setAttribute(k,v)}for(const c of children.flat(Infinity)){if(c==null)continue;el.append(c instanceof Node?c:document.createTextNode(String(c)))}return el}
@@ -42,8 +53,8 @@ const btn=(label,fn,cls="")=>h("button",{class:cls,type:"button",onclick:fn},lab
 const chip=(label,cls="")=>h("span",{class:"chip "+cls},label);
 const badge=label=>h("span",{class:"badge"},label||"not disclosed / unknown");
 const groupLabel=g=>G.get(g)?.[1]||g;
-const TYPE_LABELS={"plattform":"platform","container-laufzeit":"container runtime","dienst":"service","prozess":"process","paket":"package","werkzeug":"tool","modell":"model","datenspeicher":"data store","datenbank":"database","externer-dienst":"external service","workflow-schritt":"workflow step","ausloeser":"trigger","zeitplan":"schedule","rolle":"role","identitaet":"identity","hitl-zustand":"HITL state","befund":"finding","vertrauenszone":"trust zone","netz":"network","netzwerk":"network","skill-katalog":"skill catalog"};
-const REL_LABELS={"configured_in":"configured in","located_on":"located on","triggers":"triggers","installed_on":"installed on","runs_on":"runs on","deployed_on":"deployed on","configured_model":"configured model","allows_skill":"allows skill","registered_with":"registered with","configured_for":"configured for","configured_skill":"configured skill","läuft_auf":"runs on","laeuft_auf":"runs on","nutzt":"uses","startet":"starts","übergibt_an":"hands off to","uebergibt_an":"hands off to","liest":"reads","schreibt":"writes","authentisiert_mit":"authenticates with","erzeugt_aus":"builds from","beschrieben_in":"documented in","freigegeben_durch":"approved by","geschützt_durch":"protected by","geschuetzt_durch":"protected by","enthält":"contains","enthaelt":"contains","enthalten_in":"contained in","verbindet_mit":"connects to","unbekannt":"unknown","out-of-scope":"outside scope"};
+const TYPE_LABELS={"replicaset":"ReplicaSet","statefulset":"StatefulSet","daemonset":"DaemonSet","endpoint-slice":"EndpointSlice","pvc":"PersistentVolumeClaim","pv":"PersistentVolume","plattform":"platform","container-laufzeit":"container runtime","dienst":"service","prozess":"process","paket":"package","werkzeug":"tool","modell":"model","datenspeicher":"data store","datenbank":"database","externer-dienst":"external service","workflow-schritt":"workflow step","ausloeser":"trigger","zeitplan":"schedule","rolle":"role","identitaet":"identity","hitl-zustand":"HITL state","befund":"finding","vertrauenszone":"trust zone","netz":"network","netzwerk":"network","skill-katalog":"skill catalog"};
+const REL_LABELS={"owned_by":"owned by","has_endpoint_slice":"has EndpointSlice","backend_ref":"backend reference","uses_claim":"references PVC","bound_to":"bound to","uses_image":"uses image","attached_to":"attached to network","mounts_volume":"configured volume mount","configured_in":"configured in","located_on":"located on","triggers":"triggers","installed_on":"installed on","runs_on":"runs on","deployed_on":"deployed on","configured_model":"configured model","allows_skill":"allows skill","registered_with":"registered with","configured_for":"configured for","configured_skill":"configured skill","läuft_auf":"runs on","laeuft_auf":"runs on","nutzt":"uses","startet":"starts","übergibt_an":"hands off to","uebergibt_an":"hands off to","liest":"reads","schreibt":"writes","authentisiert_mit":"authenticates with","erzeugt_aus":"builds from","beschrieben_in":"documented in","freigegeben_durch":"approved by","geschützt_durch":"protected by","geschuetzt_durch":"protected by","enthält":"contains","enthaelt":"contains","enthalten_in":"contained in","verbindet_mit":"connects to","unbekannt":"unknown","out-of-scope":"outside scope"};
 const PROOF_LABELS={"dokumentiert":"documented","konfiguriert":"configured","beobachtet":"observed","unbekannt":"unknown","abgeleitet":"inferred"};
 const typeLabel=t=>TYPE_LABELS[t]||t;
 const relationLabel=r=>REL_LABELS[r]||r;
@@ -107,8 +118,81 @@ function overview(items){const e=edgesFor(items),a=items.filter(o=>o.type==="age
  panel("Platform landscape","A subset of platforms and agents. Open Agent map for relationships and tools.",graph(items.filter(o=>["Agents","Capabilities"].includes(o.group)),o=>groupLabel(o.group))),
  panel("Collection status","Catalog coverage, not the share of all real infrastructure.",coverage())]
 }
+// Topology cards show traversals of explicit directed references. No implied
+// data flow, deployment placement, reachability, readiness or packet tracing.
+const TOPO_RELS=new Set(["located_on","läuft_auf","laeuft_auf","runs_on","deployed_on","enthalten_in","owned_by","has_endpoint_slice","backend_ref","uses_claim","bound_to","uses_image","attached_to","mounts_volume","verbindet_mit","depends_on"]);
+function crossSourceCards(items){
+ const es=edgesFor(items).filter(e=>byId.get(e.source).snapshot!==byId.get(e.target).snapshot&&(matches(byId.get(e.source))||matches(byId.get(e.target))));
+ const pairs=new Map();
+ for(const e of es){const a=byId.get(e.source).snapshot,b=byId.get(e.target).snapshot;const k=JSON.stringify([a,b]);if(!pairs.has(k))pairs.set(k,{a,b,edges:[]});pairs.get(k).edges.push(e)}
+ if(!pairs.size)return empty("No cross-source links in this selection",state.scope?"Select all sources to inspect recorded links between sources.":"No explicit cross-source relationships matched. This does not establish isolation.");
+ return h("div",{class:"topo-pairs"},[...pairs.values()].sort((a,b)=>b.edges.length-a.edges.length).slice(0,40).map(({a,b,edges})=>h("article",{class:"topo-pair"},
+  h("div",{class:"source-strip"},h("div",{class:"source-box"},h("small",{},"Source"),h("strong",{},a)),h("div",{class:"source-arrow"},h("b",{},"→"),h("small",{},edges.length+" links")),h("div",{class:"source-box"},h("small",{},"Target"),h("strong",{},b))),
+  h("div",{class:"legend"},[...new Set(edges.map(e=>e.type))].slice(0,8).map(t=>chip(relationLabel(t)))),
+  h("details",{},h("summary",{},"Inspect recorded links"),h("div",{class:"topo-link-list"},edges.slice(0,80).map(e=>h("div",{class:"relentry"},btn(byId.get(e.source).name,()=>openDrawer(e.source)),h("span",{}," → "+relationLabel(e.type)+" → "),btn(byId.get(e.target).name,()=>openDrawer(e.target)),badge(proofLabel(e.proof))))),edges.length>80?h("small",{},"80 of "+edges.length+" shown; use search to narrow."):null))),
+  pairs.size>40?h("small",{},"40 of "+pairs.size+" source pairs shown; use search."):null);
+}
+function topologyPaths(items,kind){
+ const es=edgesFor(items);
+ const allowed=new Set(kind==="ownership"?["owned_by"]:kind==="backends"?["backend_ref","has_endpoint_slice"]:["uses_claim","bound_to","mounts_volume","uses_image","attached_to"]);
+ const adj=new Map(), incoming=new Set();
+ for(const e of es){if(!allowed.has(e.type))continue;if(!adj.has(e.source))adj.set(e.source,[]);adj.get(e.source).push(e);incoming.add(e.target)}
+ const roots=items.filter(o=>adj.has(o.id)&&(kind==="ownership"?["pod","replicaset","statefulset","daemonset","job","workload"].includes(o.type)&&(o.type==="pod"||!incoming.has(o.id)):kind==="backends"?["ingress","service","endpoint-slice"].includes(o.type):["pod","container","pvc"].includes(o.type)));
+ // Give search matches and their possible ancestors priority before the traversal cap.
+ if(state.query.trim()){
+  const reverse=new Map();for(const [id,links] of adj)for(const e of links){if(!reverse.has(e.target))reverse.set(e.target,[]);reverse.get(e.target).push(id)}
+  const priority=new Set(items.filter(matches).map(o=>o.id));let frontier=[...priority];
+  for(let i=0;i<5&&frontier.length;i++){const next=[];for(const id of frontier)for(const parent of reverse.get(id)||[]){if(!priority.has(parent)){priority.add(parent);next.push(parent)}}frontier=next}
+  roots.sort((a,b)=>Number(priority.has(b.id))-Number(priority.has(a.id)));
+ }
+ const paths=[],seenPaths=new Set();let traversed=0,truncated=false;
+ function walk(id,ids,links){
+  if(traversed++>=5000){truncated=true;return}
+  let next=(adj.get(id)||[]).filter(e=>!ids.includes(e.target));
+  // Prefer an explicit EndpointSlice path over a duplicate direct Service→Pod
+  // edge where that exact slice also names the same Pod.
+  if(kind==="backends"&&byId.get(id).type==="service"){
+   const slicePods=new Set(next.filter(e=>e.type==="has_endpoint_slice").flatMap(e=>(adj.get(e.target)||[]).filter(x=>x.type==="backend_ref").map(x=>x.target)));
+   next=next.filter(e=>!(e.type==="backend_ref"&&slicePods.has(e.target)));
+  }
+  if(!next.length||links.length>=5){
+   if(links.length&&ids.some(x=>matches(byId.get(x)))){
+    const key=JSON.stringify([ids,links.map(e=>e.type)]);
+    if(!seenPaths.has(key)){seenPaths.add(key);paths.push({ids,links});}
+   }
+   return;
+  }
+  for(const e of next){if(traversed>=5000){truncated=true;break}walk(e.target,[...ids,e.target],[...links,e]);}
+ }
+ for(const root of roots){if(traversed>=5000){truncated=true;break}walk(root.id,[root.id],[])}
+ return {paths,truncated};
+}
+function pathCards(items,kind,emptyText){
+ const {paths,truncated}=topologyPaths(items,kind);
+ if(!paths.length)return empty("No matching reference paths",emptyText);
+ const card=p=>h("article",{class:"path-card"},h("div",{class:"path-track"},p.ids.flatMap((id,i)=>[
+  i?h("div",{class:"path-edge"},h("small",{},relationLabel(p.links[i-1].type)),h("b",{"aria-hidden":"true"},"→"),h("small",{},proofLabel(p.links[i-1].proof))):null,
+  h("div",{class:"path-node"},node(byId.get(id)),badge(byId.get(id).status))
+ ])));
+ return [h("div",{class:"path-stack"},paths.slice(0,12).map(card)),
+ paths.length>12?h("details",{},h("summary",{},"Show "+Math.min(paths.length-12,88)+" more paths"),h("div",{class:"path-stack"},paths.slice(12,100).map(card))):null,
+ paths.length>100||truncated?h("small",{class:"muted"},"Display/traversal is limited. Narrow the source or search to inspect additional reference paths."):null];
+}
+function topology(items){
+ const relevant=items.filter(o=>["Infrastructure","Runtime","Agents","Data & external","Workflows"].includes(o.group)&&!["paket","image"].includes(o.type));
+ const es=edgesFor(items);
+ const topoes=es.filter(e=>TOPO_RELS.has(e.type)),cross=es.filter(e=>byId.get(e.source).snapshot!==byId.get(e.target).snapshot);
+ const matched=filtered(items);
+ return [hero("Topology","Explore explicit deployment and dependency references across machines, clusters and container engines."),
+ h("div",{class:"metric-grid"},metric("Sources",new Set(matched.map(o=>o.snapshot)).size,"Matching inventory scopes"),metric("Topology references",topoes.length,"Typed relationships in scope"),metric("Cross-source links",cross.length,"Explicit cross-snapshot references"),metric("Container / Pod objects",matched.filter(o=>["container","pod"].includes(o.type)).length,"Not necessarily running")),
+ panel("Distributed architecture","Scope-to-scope references, grouped by source and direction. An arrow is not a network route unless the relationship establishes one.",crossSourceCards(items)),
+ panel("Infrastructure map","Click a component to focus on its recorded neighbors. Packages and images are available in inventory.",graph(relevant,o=>o.snapshot,e=>TOPO_RELS.has(e.type))),
+ panel("Workload ownership","Child → owner, verified API references. These are configuration/control relationships, not execution chains.",pathCards(items,"ownership","No explicit workload owner references were collected.")),
+ panel("Ingress & service backends","Follow explicit backend and EndpointSlice references, not observed traffic or health.",pathCards(items,"backends","No explicit ingress or service backend references were collected.")),
+ panel("Images, networks & storage","Follow explicit image, network, volume and persistent-claim references.",pathCards(items,"dependencies","No explicit image, network or storage bindings were collected."))];
+}
 function deployment(items){const relevant=items.filter(o=>["Infrastructure","Runtime","Agents","Data & external"].includes(o.group));return [hero("Deployment & infrastructure","Which components and runtimes were recorded in each source?"),panel("Deployment map","Sources are inventory snapshots. Placement is shown only by explicit relationships.",graph(relevant,o=>groupLabel(o.group))),panel("Distributed landscape","Grouped by source, showing explicit links within and across sources.",graph(relevant,o=>o.snapshot)),panel("Sources and runtime groups","Hosts and clusters remain separate; identical IDs are not merged across sources.",h("div",{class:"group-cards"},D.snapshots.filter(s=>!state.scope||s.id===state.scope).map(s=>{const a=filtered(relevant.filter(o=>o.snapshot===s.id));const c=counts(a,"group");return h("div",{class:"group-card"},h("h3",{},s.id),h("small",{},a.length+" matching objects"),[...c].map(([g,n])=>h("div",{},groupIcon(g)+" "+groupLabel(g)+": "+n)),btn("View source",()=>{$("scope").value=s.id;state.scope=s.id;state.focus=null;render()}))}))),panel("Infrastructure and software inventory","Searchable VM, cluster, service and runtime inventory.",table(relevant,true)),bomPanel()]}
-function flows(items){const network=new Set(["verbindet_mit","depends_on","authentisiert_mit"]),data=new Set(["liest","schreibt","reads","writes","übergibt_an","uebergibt_an","handoff"]);const relevant=items.filter(o=>["Infrastructure","Runtime","Agents","Capabilities","Data & external","Workflows"].includes(o.group));return [hero("Network & data flows","Which explicitly modeled connections and data transfers cross system boundaries?"),panel("Network connections","Network and authentication relationships. Missing links do not prove absence.",graph(relevant,o=>o.snapshot,e=>network.has(e.type))),panel("Data access and handoffs","Read, write and handoff relationships are directed.",graph(relevant,o=>groupLabel(o.group),e=>data.has(e.type))),panel("Relationship register","Explicit relationships only; no inference from ports or package names.",simpleTable(["Source","From","Relationship","To","Evidence type"],edgesFor(filtered(relevant)).filter(e=>network.has(e.type)||data.has(e.type)).map(e=>[byId.get(e.source).snapshot,btn(byId.get(e.source).name,()=>openDrawer(e.source)),e.type,btn(byId.get(e.target).name,()=>openDrawer(e.target)),e.proof])))]}
+function flows(items){const network=new Set(["verbindet_mit","depends_on","authentisiert_mit","attached_to","backend_ref","has_endpoint_slice"]),data=new Set(["liest","schreibt","reads","writes","übergibt_an","uebergibt_an","handoff","mounts_volume","uses_claim","bound_to"]);const relevant=items.filter(o=>["Infrastructure","Runtime","Agents","Capabilities","Data & external","Workflows"].includes(o.group));return [hero("Network & data flows","Which explicitly modeled connections and data transfers cross system boundaries?"),panel("Network connections","Network and authentication relationships. Missing links do not prove absence.",graph(relevant,o=>o.snapshot,e=>network.has(e.type))),panel("Data access and handoffs","Read, write and handoff relationships are directed.",graph(relevant,o=>groupLabel(o.group),e=>data.has(e.type))),panel("Relationship register","Explicit relationships only; no inference from ports or package names.",simpleTable(["Source","From","Relationship","To","Evidence type"],edgesFor(filtered(relevant)).filter(e=>network.has(e.type)||data.has(e.type)).map(e=>[byId.get(e.source).snapshot,btn(byId.get(e.source).name,()=>openDrawer(e.source)),e.type,btn(byId.get(e.target).name,()=>openDrawer(e.target)),e.proof])))]}
 function agentCards(items){
  const es=edgesFor(items),agents=filtered(items.filter(o=>o.type==="agent"));
  const targetList=(a,rels,types)=>es.filter(e=>e.source===a.id&&rels.includes(e.type)).map(e=>byId.get(e.target)).filter(o=>types.includes(o.type));
@@ -157,7 +241,7 @@ function openDrawer(id){const o=byId.get(id);if(!o)return;lastFocus=document.act
 function closeDrawer(){const d=$("drawer");d.classList.remove("open");d.setAttribute("aria-hidden","true");state.drawer=null;if(lastFocus?.isConnected)lastFocus.focus();lastFocus=null}
 /*__SHARE_UI__*/
 function render(){const nav=$("nav");nav.replaceChildren(...VIEWS.map(([key,label,icon])=>btn([h("span",{class:"nav-icon","aria-hidden":"true"},icon),label],()=>navigate(key),state.view===key?"active":"")));$("crumb").textContent=VIEWS.find(x=>x[0]===state.view)[1];const items=scoped(),matched=filtered(items);let content;
- switch(state.view){case"overview":content=overview(matched);break;case"deployment":content=deployment(items);break;case"agents":content=agents(items);break;case"flows":content=flows(items);break;case"workflows":content=workflows(items);break;case"repos":content=[hero("Repositories & supply chain","Source code, artifacts and pipelines. Operational mapping must be explicit."),panel("Repository map","Repositories and target objects with explicit relationships.",graph(items.filter(o=>["Repositories","Runtime","Agents"].includes(o.group)),o=>groupLabel(o.group))),panel("Repository inventory","Recorded repositories and supply-chain objects",table(items.filter(o=>o.group==="Repositories"),true))];break;case"governance":content=governance(items);break;case"quality":content=quality(matched);break;case"share":content=shareStudio();break;case"resources":content=resources(items);break;default:content=[hero("Technical inventory","All structured objects across sources and platforms. Search, filter and inspect."),panel("Components",null,table(items,true)),bomPanel()]}
+ switch(state.view){case"overview":content=overview(matched);break;case"topology":content=topology(items);break;case"deployment":content=deployment(items);break;case"agents":content=agents(items);break;case"flows":content=flows(items);break;case"workflows":content=workflows(items);break;case"repos":content=[hero("Repositories & supply chain","Source code, artifacts and pipelines. Operational mapping must be explicit."),panel("Repository map","Repositories and target objects with explicit relationships.",graph(items.filter(o=>["Repositories","Runtime","Agents"].includes(o.group)),o=>groupLabel(o.group))),panel("Repository inventory","Recorded repositories and supply-chain objects",table(items.filter(o=>o.group==="Repositories"),true))];break;case"governance":content=governance(items);break;case"quality":content=quality(matched);break;case"share":content=shareStudio();break;case"resources":content=resources(items);break;default:content=[hero("Technical inventory","All structured objects across sources and platforms. Search, filter and inspect."),panel("Components",null,table(items,true)),bomPanel()]}
  $("view").replaceChildren(...content.filter(c=>c!==null&&c!==undefined))
 }
 for(const s of D.snapshots)$("scope").append(h("option",{value:s.id},s.id));

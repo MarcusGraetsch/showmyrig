@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "showmyrig"
-version = "0.3.0"
+version = "0.4.0"
 description = "Local-first architecture explorer and selective sharing for AI operators"
 requires-python = ">=3.10"
 dependencies = []
@@ -23,6 +23,7 @@ showmyrig = "showmyrig.build:main"
 showmyrig-collect-linux = "showmyrig.collect_linux:main"
 showmyrig-collect-k8s = "showmyrig.collect_k8s:main"
 showmyrig-collect-agents = "showmyrig.collect_agents:main"
+showmyrig-collect-containers = "showmyrig.collect_containers:main"
 
 [tool.setuptools]
 packages = ["showmyrig"]
