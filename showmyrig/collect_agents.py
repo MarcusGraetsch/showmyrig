@@ -284,8 +284,55 @@ def discover(inv, scope, prefix, platform, config, hermes=False, legacy_jobs=Non
             inv.edge(trigger, workflow, "triggers")
 
 
-def collect(openclaw_root=None, hermes_roots=(), jobs_json=None, host_source=None, openclaw_workspaces=()):
-    if not openclaw_root and not hermes_roots:
+def discover_coding_agent(inv, scope, prefix, platform, host_source=None):
+    """Collect bounded metadata markers for Codex or Claude Code homes."""
+    p = inv.add(prefix, "plattform", "platform", platform,
+                "beobachtet", "home observed")
+    if host_source:
+        inv.edge(p, "host", "located_on", "dokumentiert", host_source)
+
+    for folder, kind, marker in (
+        ("skills", "skill", "SKILL.md"),
+        ("plugins", "plugin", None),
+        ("extensions", "plugin", None),
+        ("hooks", "werkzeug", None),
+        ("commands", "werkzeug", None),
+    ):
+        for name in scope.children(folder):
+            if marker and not scope.regular(Path(folder) / name / marker):
+                continue
+            oid = inv.add(prefix, kind, name, name, "beobachtet", "file marker present")
+            inv.edge(oid, p, "enthalten_in", "beobachtet")
+    inv.cover(prefix + "-files", True)
+
+    config = None
+    for rel in ("settings.json", "settings.local.json", "config.json"):
+        loaded = scope.load(rel)
+        if isinstance(loaded, dict):
+            config = loaded
+            inv.cover(prefix + "-config", True)
+            break
+    if config is None:
+        inv.cover(prefix + "-config", False)
+        return
+
+    model = config.get("model")
+    if isinstance(model, str) and identifier(model, model=True):
+        mid = inv.add(prefix, "modell", model, model, "konfiguriert", "configured")
+        inv.edge(p, mid, "configured_model")
+
+    mcp = config.get("mcpServers", config.get("mcp_servers"))
+    if isinstance(mcp, dict):
+        for name in list(mcp)[:MAX_ITEMS]:
+            if identifier(name):
+                mid = inv.add(prefix, "mcp-server", name, name)
+                inv.edge(mid, p, "configured_in")
+    inv.cover(prefix + "-mcp", isinstance(mcp, dict))
+
+
+def collect(openclaw_root=None, hermes_roots=(), jobs_json=None, host_source=None,
+            openclaw_workspaces=(), codex_root=None, claude_root=None):
+    if not openclaw_root and not hermes_roots and not codex_root and not claude_root:
         raise ValueError("Select at least one agent home")
     if host_source and not re.fullmatch(r"[A-Za-z0-9_-]{1,48}", host_source):
         raise ValueError("Invalid host source alias")
@@ -310,6 +357,9 @@ def collect(openclaw_root=None, hermes_roots=(), jobs_json=None, host_source=Non
         scope = Scope(root)
         discover(inv, scope, f"hm-{i}", f"Hermes · profile {i}",
                  scope.load("config.yaml"), hermes=True, host_source=host_source)
+    for prefix, root, platform in (("cx", codex_root, "Codex"), ("cl", claude_root, "Claude Code")):
+        if root:
+            discover_coding_agent(inv, Scope(root), prefix, platform, host_source)
     return inv.output()
 
 
@@ -319,11 +369,15 @@ def main(argv=None):
     parser.add_argument("--openclaw-jobs-json", type=Path, help="Explicit local JSON automation export/legacy jobs file")
     parser.add_argument("--openclaw-workspace", type=Path, action="append", default=[], help="Explicit additional workspace for skill directory metadata")
     parser.add_argument("--hermes-root", type=Path, action="append", default=[], help="Explicit Hermes profile home; repeat for multiple profiles")
+    parser.add_argument("--codex-root", type=Path, help="Explicit Codex home")
+    parser.add_argument("--claude-root", type=Path, help="Explicit Claude Code home")
     parser.add_argument("--host-source", help="Optional source alias of Linux inventory on this same machine")
     parser.add_argument("--output", "-o", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        result = collect(args.openclaw_root, args.hermes_root, args.openclaw_jobs_json, args.host_source, args.openclaw_workspace)
+        result = collect(args.openclaw_root, args.hermes_root, args.openclaw_jobs_json,
+                         args.host_source, args.openclaw_workspace, args.codex_root,
+                         args.claude_root)
         fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as file:
             json.dump(result, file, ensure_ascii=False, indent=2)

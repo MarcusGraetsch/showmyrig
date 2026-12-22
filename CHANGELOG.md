@@ -6,6 +6,8 @@
 - Kubernetes adapter recognizes Argo CD Applications and AppProjects and links
   them to sanitized repository host/path objects without credentials or URL
   parameters.
+- Agent collector supports explicitly selected Codex and Claude Code homes
+  with bounded metadata-only discovery.
 
 ## 0.5.0
 - Offline workflow swimlanes with dependency layers, branches, cycles, actor references, approval roles and human-review steps.

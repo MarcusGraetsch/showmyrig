@@ -11,6 +11,31 @@ SECRET = "PRIVATE-CONTENT-MUST-NEVER-LEAVE"
 
 
 class AgentCollectorTests(unittest.TestCase):
+    def test_codex_and_claude_metadata_without_content(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            codex = root / "codex"
+            claude = root / "claude"
+            (codex / "skills" / "review").mkdir(parents=True)
+            (codex / "skills" / "review" / "SKILL.md").write_text("private prompt text")
+            (claude / "plugins" / "safe-plugin").mkdir(parents=True)
+            (claude / "hooks").mkdir()
+            (claude / "settings.json").write_text(json.dumps({
+                "model": "claude-3-7-sonnet",
+                "mcpServers": {"local-tools": {"command": "private-command"}},
+                "env": {"SECRET_TOKEN": "do-not-export"},
+            }))
+            result = collect(codex_root=codex, claude_root=claude)
+            text = json.dumps(result)
+            self.assertIn("Codex", text)
+            self.assertIn("Claude Code", text)
+            self.assertIn("review", text)
+            self.assertIn("safe-plugin", text)
+            self.assertIn("local-tools", text)
+            self.assertNotIn("private prompt text", text)
+            self.assertNotIn("private-command", text)
+            self.assertNotIn("do-not-export", text)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.base = Path(self.temp.name)

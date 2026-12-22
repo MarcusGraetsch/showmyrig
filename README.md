@@ -117,6 +117,8 @@ python3 -m showmyrig.collect_linux --alias rig-a --packages --systemd -o private
 python3 -m showmyrig.collect_agents \
   --openclaw-root "$HOME/.openclaw" \
   --hermes-root "$HOME/.hermes" \
+  --codex-root "$HOME/.codex" \
+  --claude-root "$HOME/.claude" \
   --host-source rig-a \
   -o private-snapshots/agents.json
 python3 -m showmyrig.build \
@@ -126,6 +128,11 @@ python3 -m showmyrig.build \
 ```
 
 Only pass roots that exist and which you are authorized to inspect. Use either platform alone if appropriate. Repeat `--hermes-root` for explicitly selected profile homes. OpenClaw skill directories in the home and its conventional workspace are inspected for file presence only; repeat `--openclaw-workspace PATH` for additional authorized workspaces. For OpenClaw automations, pass a dedicated, local, sanitized JSON jobs export (or legacy JSON jobs file) with `--openclaw-jobs-json PATH`. The collector does not run OpenClaw/Hermes commands, query gateways, open automation databases or read session histories. Hermes supports bounded reads of `config.yaml` and `cron/jobs.json`.
+
+Codex and Claude Code homes are likewise selected explicitly. Their collector
+records technical markers and allowlisted model/MCP names, but never exports
+skill instructions, hook or command bodies, environment values, prompts,
+conversations, memory or credentials.
 
 A supplied host-source alias explicitly declares where the selected homes are located. It is not proof of running processes. Independently collect remote machines and clusters and use distinct source aliases. Never reuse a host alias for an unrelated machine.
 
