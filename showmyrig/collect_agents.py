@@ -19,6 +19,7 @@ MAX_ITEMS = 2000
 IDENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.@+:-]{0,95}\Z")
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.@+:/-]{0,119}\Z")
 CRON = re.compile(r"[0-9*?,/LW#H-]+(?: +[0-9*?,/LW#H-]+){4,5}\Z", re.I)
+URL = re.compile(r"https?://[^\s<>\"']{4,240}\Z", re.I)
 
 
 def identifier(value, model=False):
@@ -47,6 +48,55 @@ def enabled(value, fallback="configured"):
     if type(value) is bool:
         return "enabled (config)" if value else "disabled (config)"
     return fallback
+
+
+def skill_metadata(scope, rel, hermes=False):
+    """Extract frontmatter only; never export the skill instruction body."""
+    text = scope.prefix(rel)
+    has_frontmatter = text.startswith("---") and text.count("---") >= 2
+    if not has_frontmatter and not text.lstrip().startswith("#"):
+        return {}, ""
+    block = text.split("---", 2)[1] if has_frontmatter else ""
+    values = {}
+    for line in block.splitlines()[:80]:
+        match = re.match(r"^\s*(name|description|author|homepage|repository|source|url)\s*:\s*(.*?)\s*$", line, re.I)
+        if not match:
+            continue
+        key, value = match.group(1).lower(), match.group(2).strip().strip("'\"")
+        if value in ("", ">", "|", "null", "None"):
+            continue
+        value = safe(value, 240)
+        if value != "[redacted]":
+            values[key] = value
+    if not values.get("description"):
+        body = text.split("---", 2)[2] if has_frontmatter else text
+        paragraph = []
+        for line in body.splitlines()[:80]:
+            line = line.strip()
+            if not line or line.startswith("#") or line.startswith("```"):
+                if paragraph:
+                    break
+                continue
+            if line.startswith(("- ", "* ", "> ")):
+                continue
+            paragraph.append(line)
+            if len(" ".join(paragraph)) >= 120:
+                break
+        summary = safe(" ".join(paragraph), 240)
+        summary = re.sub(r"https?://\S+", "[link omitted]", summary)
+        summary = re.sub(r"\s+", " ", summary).strip()
+        if ". " in summary:
+            summary = summary.split(". ", 1)[0] + "."
+        if summary and summary != "[redacted]":
+            values["description"] = summary
+    url = next((values.get(k) for k in ("homepage", "repository", "source", "url") if values.get(k)), "")
+    if not URL.fullmatch(url or ""):
+        url = ""
+    if not url and hermes and values.get("author", "").lower() in ("hermes agent", "nous research"):
+        name = values.get("name", "")
+        if identifier(name):
+            url = "https://github.com/NousResearch/hermes-agent/tree/main/skills/" + name
+    return values, url
 
 
 class Scope:
@@ -81,6 +131,19 @@ class Scope:
     def regular(self, rel):
         path = self.path(rel)
         return path is not None and path.is_file()
+
+    def prefix(self, rel, limit=65536):
+        """Read a bounded prefix for Markdown frontmatter metadata."""
+        path = self.path(rel)
+        if path is None or not path.is_file():
+            return ""
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as f:
+                raw = f.read(limit)
+            return raw.decode("utf-8", errors="replace")
+        except OSError:
+            return ""
 
     def load(self, rel):
         path = self.path(rel)
@@ -157,11 +220,11 @@ def discover(inv, scope, prefix, platform, config, hermes=False, legacy_jobs=Non
         # Operator asserts location, not running state. Linux collector emits ID host.
         inv.edge(p, "host", "located_on", "dokumentiert", host_source)
 
-    def capability(kind, name, proof="konfiguriert", status="configured"):
+    def capability(kind, name, proof="konfiguriert", status="configured", attrs=None, purpose=""):
         n = identifier(name, model=(kind == "modell"))
         if n is None:
             return None
-        oid = inv.add(prefix, kind, n, n, proof, status)
+        oid = inv.add(prefix, kind, n, n, proof, status, attrs=attrs, purpose=purpose)
         inv.edge(oid, p, "configured_in" if proof == "konfiguriert" else "enthalten_in", proof)
         return oid
 
@@ -175,11 +238,18 @@ def discover(inv, scope, prefix, platform, config, hermes=False, legacy_jobs=Non
     # Directory metadata only: no skill instructions or plugin source code.
     for name in scope.children("skills"):
         if scope.regular(Path("skills") / name / "SKILL.md"):
-            capability("skill", name, "beobachtet", "skill files present")
+            meta, url = skill_metadata(scope, Path("skills") / name / "SKILL.md", hermes)
+            attrs = {"source_url": url} if url else {}
+            purpose = meta.get("description", "Local skill; no short description recorded.")
+            capability("skill", name, "beobachtet", "skill files present", attrs, purpose)
         elif hermes:
             for child in scope.children(Path("skills") / name):
                 if scope.regular(Path("skills") / name / child / "SKILL.md"):
-                    capability("skill", child, "beobachtet", "skill files present")
+                    rel = Path("skills") / name / child / "SKILL.md"
+                    meta, url = skill_metadata(scope, rel, hermes)
+                    attrs = {"source_url": url} if url else {}
+                    purpose = meta.get("description", "Local skill; no short description recorded.")
+                    capability("skill", child, "beobachtet", "skill files present", attrs, purpose)
     # OpenClaw's conventional workspace is inside its home, but external
     # workspaces are scanned only when the operator explicitly names them.
     workspace_scopes = list(workspaces)
@@ -189,7 +259,10 @@ def discover(inv, scope, prefix, platform, config, hermes=False, legacy_jobs=Non
     for ws in workspace_scopes:
         for name in ws.children("skills"):
             if ws.regular(Path("skills") / name / "SKILL.md"):
-                capability("skill", name, "beobachtet", "skill files present")
+                meta, url = skill_metadata(ws, Path("skills") / name / "SKILL.md", False)
+                attrs = {"source_url": url} if url else {}
+                purpose = meta.get("description", "Local skill; no short description recorded.")
+                capability("skill", name, "beobachtet", "skill files present", attrs, purpose)
     for folder in ("plugins", "extensions"):
         for name in scope.children(folder):
             if any(scope.regular(Path(folder) / name / manifest)
