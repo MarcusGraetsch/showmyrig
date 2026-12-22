@@ -1,0 +1,110 @@
+# ShowMyRig
+
+**Your infrastructure. Your agents. Your choice.**
+
+Discover, visualize and selectively share AI-agent infrastructure: Linux hosts, Kubernetes clusters, runtimes, tools, models, skills, workflows and controls.
+
+ShowMyRig is built for AI operators, agent builders, homelab enthusiasts, and the OpenClaw and Hermes communities. It is local-first. An operator can explore a private, already sanitized inventory and produce an independent, narrowly scoped HTML or JSON snapshot for colleagues or a community. No cloud account, backend or CDN is required.
+
+## Quick start
+
+Python 3.10+; the HTML browser interface has no external dependencies.
+
+```bash
+python3 -m showmyrig.build \
+  --source agent-vm=examples/demo-vm.json \
+  --source k8s=examples/demo-k8s.json \
+  -o demo-local.html
+```
+
+Open the file in a browser. The included `demo.html` is a synthetic two-source example (26 objects and 28 explicit relationships).
+
+Import your existing KATASTER-1 inventory:
+
+```bash
+python3 -m showmyrig.build --source agent-vm=/path/to/inventur -o private.local.html
+```
+
+Multiple machines and clusters use distinct aliases and stable IDs scoped to their source. Relationships across sources must be explicit, not inferred from equal names.
+
+## Optional read-only metadata collection
+
+Linux host:
+
+```bash
+python3 -m showmyrig.collect_linux --alias linux-lab --output linux.json
+# Optional Debian/Ubuntu package and system-wide systemd unit-file metadata:
+python3 -m showmyrig.collect_linux --alias linux-lab --packages --systemd --output linux-full.json
+```
+
+Kubernetes, only with an explicitly authorized context and scoped read-only RBAC:
+
+```bash
+python3 -m showmyrig.collect_k8s --alias cluster-lab --context YOUR_CONTEXT --output cluster.json
+python3 -m showmyrig.build --source linux-lab=linux-full.json --source cluster-lab=cluster.json -o private.local.html
+```
+
+The Linux adapter queries basic OS and logical CPU/memory metadata; optional package and unit-file names and versions/enablement are not proof that a process is active. The Kubernetes adapter queries only selected metadata columns from namespaces, nodes and common workloads, pods, services and ingresses. It records explicitly supplied namespace / node memberships when the targets were included. It neither requests Secret resources nor stores full Kubernetes objects, environment values, pod logs or config contents. `kubectl` itself authenticates using its configured credentials; use a trusted installation, authorized context and read-only identity. Queries may be denied, and coverage remains partial. No sudo or unsolicited network scan. Adapter tests use simulated responses; no actual cluster was contacted during development.
+
+## Share Studio
+
+1. Open a private HTML snapshot locally.
+2. Select **Share Studio**.
+3. Filter by source, object category and search, then explicitly check components.
+4. Add optional public labels or disclose specific original fields and attributes.
+5. Individually enable internal links. Optionally disclose a generic out-of-scope boundary; it never includes hidden identities or original counts.
+6. Review public labels, properties and exact outgoing JSON, then explicitly confirm review.
+7. Download the standalone shared HTML or the shared JSON.
+
+The default projection is deliberately restrictive. A shared document uses new object IDs and source aliases; original names, purposes, versions, statuses and attributes are opt-in per object. Original inventory counts, source names, findings, evidence, timestamps, warnings, BOMs, raw data and unselected objects/links are not serialized into the exported document.
+
+Shared JSON can be reopened locally:
+
+```bash
+python3 -m showmyrig.build --shared showmyrig-shared.json -o received.local.html
+```
+
+The HTML renderer embeds the projected JSON and static application code only, never the private rendered DOM. Both file formats identify themselves as a shared subset, not a complete or safety-certified architecture.
+
+**Important:** this is data minimization, not guaranteed anonymization or DLP. Explicitly disclosed labels, topology and attributes may reidentify an environment or refer to hidden objects. Always review the exact export, and never distribute the private HTML. No secret values should enter the inventory in the first place.
+
+## Architecture views
+
+- System overview and evidence/collection coverage
+- Deployment and distributed-source maps
+- Network and data-flow relationships
+- Agent platforms, agents, skills, plugins, models and tools
+- Workflow relationships and explicit linear sequences
+- Searchable inventories, repositories, supplemental CycloneDX BOMs
+- Governance and resources where structured data exists
+- Share Studio (independent HTML/JSON projection)
+
+The application is a static offline snapshot, not live monitoring or a control plane. Visible diagram slices are limited to 20 nodes; search and detail views expose additional selected data. Groups are not automatically asserted deployment/trust boundaries. See [COLLECTION-CONTRACT.md](COLLECTION-CONTRACT.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). We welcome suggestions about architecture views, safe collector adapters, and privacy-preserving sharing patterns. Never attach a private infrastructure inventory to an issue.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m showmyrig.build --source demo-vm=examples/demo-vm.json --source demo-k8s=examples/demo-k8s.json -o demo.html --force
+node tests/test-share.cjs /tmp/share-test
+node tests/smoke-ui.cjs demo.html
+python3 -m showmyrig.build --shared /tmp/share-test.json -o /tmp/share-reimport.html
+node tests/smoke-ui.cjs /tmp/share-reimport.html
+```
+
+The Node tests cover the pure share projection, generated source isolation and a DOM-contract smoke test. A real visual/playwright test is still required: Chromium was not executable in the development sandbox.
+
+## Roadmap
+
+- Versioned OpenClaw, Hermes, Codex and Claude Code metadata adapters with explicit profile/skill/plugin/agent/workflow relationships.
+- Docker/Podman adapter and richer Kubernetes ownership/service relationships.
+- Stable canonical model and JSON Schema, richer graph layout and workflow swimlanes.
+- Per-view/published presets, owner review, comparison and SVG/PNG exports.
+- Optional community gallery, with no central service prerequisite.
+- Release CI, accessibility and security testing, English documentation.
+
+**Repository hygiene:** only code, tests, documentation and synthetic examples belong in Git. Do not commit real inventory JSON, private HTML, shared snapshots, credentials or logs. This repository contains only synthetic examples; never push real deployment data. The project is in early development. A formal open-source license has not yet been selected.
