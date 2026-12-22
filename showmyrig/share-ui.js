@@ -3,6 +3,10 @@ const shareState={selected:new Set(),config:Object.create(null),edges:new Set(),
 function shareChange(mutate){mutate();shareState.reviewed=false;render()}
 function shareObjectConfig(id){if(!Object.hasOwn(shareState.config,id))shareState.config[id]={fields:[],attributeKeys:[],label:""};return shareState.config[id]}
 function shareSetObjects(ids,enabled){shareChange(()=>{for(const id of ids){if(enabled)shareState.selected.add(id);else {shareState.selected.delete(id);delete shareState.config[id]}}shareState.edges.clear()})}
+function sharePreset(name){
+  const ids=ShareCore.presetIds(filtered(scoped()),name);
+  shareChange(()=>{shareState.selected=new Set(ids);shareState.config=Object.create(null);shareState.edges.clear();shareState.boundary=false;shareState.group="";shareState.page=0});
+}
 function checkbox(label,checked,change,disabled=false){
   const input=h("input",{type:"checkbox",onchange:e=>change(e.target.checked)});
   input.checked=checked;input.disabled=disabled;
@@ -48,6 +52,9 @@ function shareStudio(){
     downloadBlob("showmyrig-shared.html",ShareCore.htmlForShare(getProjection(),parts),"text/html;charset=utf-8");
   },"primary");
   downloadHTML.disabled=downloadJSON.disabled=!shareState.reviewed||model.objects.length===0;
+  const presets=panel("Selection starters","Replace your draft selection using the current source and search filters. No original labels, fields, relationships or boundary links are included by a starter.",
+    h("div",{class:"controls"},btn("Infrastructure only",()=>sharePreset("infrastructure")),btn("Agent stack only",()=>sharePreset("agents")),btn("Workflow objects only",()=>sharePreset("workflows"))),
+    h("small",{class:"muted"},"Review the resulting selection, add explicit relationships and choose which metadata to reveal before exporting."));
   const p1=panel("1. Choose components","Only checked objects are exported. Snapshot and search filters help locate objects; they do not silently change the selection.",
       h("div",{class:"subrow"},groupSelect,h("span",{class:"muted"},available.length+" matching objects · "+shareState.selected.size+" selected in total")),
       h("div",{class:"controls"},btn("Select matching objects",()=>shareSetObjects(available.map(o=>o.id),true)),btn("Remove matching objects",()=>shareSetObjects(available.map(o=>o.id),false)),btn("Clear all",()=>shareChange(()=>{shareState.selected.clear();shareState.edges.clear();shareState.config=Object.create(null)}))),
@@ -64,5 +71,5 @@ function shareStudio(){
     h("details",{},h("summary",{},"Inspect exact outgoing JSON"),h("pre",{class:"json-preview"},JSON.stringify(model,null,2))),
     strip("Review manually before distribution. Original labels and selected metadata may reveal details about other objects. This feature is not a DLP or anonymization guarantee."),
     review,h("div",{class:"controls"},downloadHTML,downloadJSON));
-  return [hero("Share Studio","Create an independent, minimal architecture snapshot to share with someone else."),p1,p2,p3];
+  return [hero("Share Studio","Create an independent, minimal architecture snapshot to share with someone else."),presets,p1,p2,p3];
 }

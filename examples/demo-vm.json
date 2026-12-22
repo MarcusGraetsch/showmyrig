@@ -139,6 +139,11 @@
           "art": "allows_skill",
           "ziel": "web-skill",
           "nachweis": "konfiguriert"
+        },
+        {
+          "art": "delegates_to",
+          "ziel": "reviewer",
+          "nachweis": "konfiguriert"
         }
       ],
       "belege": [
@@ -432,8 +437,18 @@
       },
       "beziehungen": [
         {
-          "art": "startet",
+          "art": "on_approval",
           "ziel": "step3",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "on_rejection",
+          "ziel": "revision",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "approved_by",
+          "ziel": "editor",
           "nachweis": "konfiguriert"
         }
       ],
@@ -461,8 +476,76 @@
           "ziel": "store",
           "nachweis": "konfiguriert",
           "ziel_snapshot": "demo-k8s"
+        },
+        {
+          "art": "produces",
+          "ziel": "report",
+          "nachweis": "konfiguriert"
         }
       ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "revision",
+      "typ": "workflow-schritt",
+      "name": "Request revision",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [
+        {
+          "art": "configured_for",
+          "ziel": "researcher",
+          "nachweis": "konfiguriert"
+        }
+      ],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "editor",
+      "typ": "rolle",
+      "name": "Human editor",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [],
+      "belege": [
+        {
+          "nachweis": "konfiguriert",
+          "zeitpunkt": "2026-12-01T10:00:00+01:00",
+          "quelle": "synthetic example"
+        }
+      ],
+      "vertrauen": "mittel",
+      "luecken": []
+    },
+    {
+      "id": "report",
+      "typ": "artefakt",
+      "name": "Published research brief",
+      "zweck": "",
+      "version": "unbekannt",
+      "status": "konfiguriert",
+      "attribute": {},
+      "beziehungen": [],
       "belege": [
         {
           "nachweis": "konfiguriert",

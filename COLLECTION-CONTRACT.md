@@ -58,7 +58,8 @@ The compatibility format is KATASTER-1, with `objekte`, `catalog_status`, `befun
 - Capture explicit directed relationships. If the target was not collected, record an evidence gap, not an invented edge.
 - Do not merge sources by matching names. Assign source aliases intentionally.
 - Distinguish documented, configured, observed, inferred and unknown. The renderer cannot verify the truth of input evidence.
-- Model work steps and explicit starts/handoffs, not assumed time ordering.
+- Model work steps and explicit starts/handoffs, not assumed time ordering. `on_success`, `on_failure`, `on_approval`, `on_rejection`, `assigned_to`, `delegates_to`, `approved_by` and `produces` are optional explicit relationship types; never infer them from names or a shared workflow. A modeled approval is not proof of a completed human decision.
+- Swimlane dependency columns show topological layout ranks, not timestamps. Nodes in a cycle or its downstream dependencies are unranked; referenced agents are not proven executing actors.
 - Supplemental CSV counts and CycloneDX components are separate from the canonical graph.
 
 ## Types

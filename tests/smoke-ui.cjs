@@ -9,7 +9,7 @@ class E {
  focus(){}
 }
 const els=new Map();
-const doc={body:{insertBefore(){}},createElement:t=>new E(t),createTextNode:t=>String(t),getElementById:k=>{if(!els.has(k))els.set(k,new E(k));return els.get(k)},addEventListener(){},activeElement:null};
+const doc={body:{insertBefore(){},classList:{toggle(){}}},createElement:t=>new E(t),createTextNode:t=>String(t),getElementById:k=>{if(!els.has(k))els.set(k,new E(k));return els.get(k)},addEventListener(){},activeElement:null};
 const file=process.argv[2]||"demo.html";
 const html=fs.readFileSync(file,"utf8");
 const payload=html.match(/<script id="inventory-data" type="application\/json">(.*?)<\/script>/s)[1];
@@ -18,6 +18,16 @@ const context=vm.createContext({document:doc,Node:E,requestAnimationFrame:()=>{}
 const js=html.match(/^<script id="explorer-runtime">(.*?)^<\/script>/ms)[1];
 vm.runInContext(js+`
 for(const [v] of VIEWS){navigate(v);assert.ok($("view").children.length, v);}
+navigate("showcase");state.showcasePreview=true;for(let i=0;i<4;i++){state.showcaseSlide=i;render();assert.ok($("view").children.length)}
+navigate("overview");assert.equal(state.showcasePreview,false);
+if(D.objects.some(o=>o.name==="Weekly research brief")){
+ const w=D.objects.find(o=>o.name==="Weekly research brief"),m=WorkflowCore.model(D,w.id);
+ assert.ok(m.nodes.some(n=>n.lane==="human"));
+ assert.ok(m.nodes.filter(n=>n.lane.startsWith("agent:")).length>=2);
+ assert.ok(m.edges.length>=4);
+}
+navigate("share");sharePreset("agents");assert.ok(getProjection().objects.every(o=>o.group==="Agents"||o.group==="Capabilities"));
+assert.equal(getProjection().edges.length,0);assert.equal(shareState.reviewed,false);shareState.selected.clear();
 if(D.objects.some(o=>o.name==="Knowledge ingress")){
  const routes=topologyPaths(D.objects,"backends").paths;
  assert.ok(routes.some(p=>p.ids.map(id=>byId.get(id).type).join(",")==="ingress,service,endpoint-slice,pod"));

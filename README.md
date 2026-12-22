@@ -17,7 +17,7 @@ python3 -m showmyrig.build \
   -o demo-local.html
 ```
 
-Open the file in a browser. The included `demo.html` is a synthetic two-source example (36 objects and 55 explicit relationships).
+Open the file in a browser. The included `demo.html` is a synthetic two-source example (39 objects and 60 explicit relationships).
 
 Import your existing KATASTER-1 inventory:
 
@@ -26,6 +26,32 @@ python3 -m showmyrig.build --source agent-vm=/path/to/inventur -o private.local.
 ```
 
 Multiple machines and clusters use distinct aliases and stable IDs scoped to their source. Relationships across sources must be explicit, not inferred from equal names.
+
+## Viewing your report
+
+The HTML file is an independent offline application: open it directly in your browser. You can copy it to your laptop without a backend, network connection or external assets. Treat a private report as sensitive technical documentation.
+
+### On a remote VM over an SSH tunnel
+
+Run on the VM, from the checkout or after installing ShowMyRig:
+
+```bash
+python3 -m showmyrig.serve private.local.html --port 8765
+```
+
+On your own computer, in a separate terminal:
+
+```bash
+ssh -N -L 127.0.0.1:8765:127.0.0.1:8765 USER@YOUR_VM
+```
+
+Then open **http://127.0.0.1:8765/** in your browser. Stop the viewer and SSH tunnel when finished. The server binds to loopback only, serves exactly the selected report at `/`, and does not provide a directory listing, file uploads, editing, a REST API or remote authentication. Loopback is not an access-control boundary against other local processes/users. Do not expose private reports through a public reverse proxy or public port. SSH authentication and local machine security remain your responsibility. If you choose a different port, use the same port for the viewer, both sides of the tunnel and browser URL.
+
+### Sharing / self-hosting
+
+Use Share Studio to create an independent minimized HTML or JSON export. Review its exact contents before publishing it on a static web server or sending it to someone else. The recipient needs only the HTML and a browser. Use appropriate access controls if the content is not intended for public audiences.
+
+The **Showcase** view contains four browser presentation pages: landscape, infrastructure, agents and workflows. A private report requires a deliberate local-preview action and remains marked as private; a shared report presents only its projected data. Showcase is not a redaction tool.
 
 ## Optional read-only metadata collection
 
@@ -109,7 +135,7 @@ See [Agent adapter coverage](AGENT-ADAPTERS.md) for precise support, limitations
 
 1. Open a private HTML snapshot locally.
 2. Select **Share Studio**.
-3. Filter by source, object category and search, then explicitly check components.
+3. Filter by source, object category and search, then explicitly check components, or replace the draft with a selection starter (infrastructure, agent stack, workflow objects). Starters do not enable names, fields or relationships.
 4. Add optional public labels or disclose specific original fields and attributes.
 5. Individually enable internal links. Optionally disclose a generic out-of-scope boundary; it never includes hidden identities or original counts.
 6. Review public labels, properties and exact outgoing JSON, then explicitly confirm review.
@@ -135,7 +161,9 @@ The HTML renderer embeds the projected JSON and static application code only, ne
 - Network and data-flow relationships
 - Agent platforms, agents, skills, plugins, models and tools
 - Agent profiles with configured models, allowed skills and recorded uses
-- Automation bindings (triggers, configured agents/capabilities) and explicit workflow sequences
+- Workflow swimlanes with explicit branching/control links, referenced agents, approval roles, modeled HITL and resource references
+- Direct agent collaboration and automation bindings (triggers, configured agents/capabilities)
+- Showcase presentation and selection starters
 - Searchable inventories, repositories, supplemental CycloneDX BOMs
 - Governance and resources where structured data exists
 - Share Studio (independent HTML/JSON projection)
@@ -151,6 +179,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). We welcom
 ```bash
 python3 -m unittest discover -s tests -v
 python3 -m showmyrig.build --source demo-vm=examples/demo-vm.json --source demo-k8s=examples/demo-k8s.json -o demo.html --force
+node tests/test-workflow.cjs
 node tests/test-share.cjs /tmp/share-test
 node tests/smoke-ui.cjs demo.html
 python3 -m showmyrig.build --shared /tmp/share-test.json -o /tmp/share-reimport.html
@@ -163,8 +192,8 @@ The Node tests cover the pure share projection, generated source isolation and a
 
 - Expand and validate the experimental OpenClaw/Hermes adapters against real versioned deployments; add Codex and Claude Code metadata adapters.
 - Validate Docker/Podman and Kubernetes adapters against actual versioned engines/clusters; expand runtime activity, network policy and resource metrics.
-- Stable canonical model and JSON Schema, richer graph layout and workflow swimlanes.
-- Per-view/published presets, owner review, comparison and SVG/PNG exports.
+- Stable canonical model and JSON Schema, richer graph layout and versioned workflow discovery.
+- Persisted owner-reviewed share presets, comparison, and SVG/PNG exports.
 - Optional community gallery, with no central service prerequisite.
 - Release CI, accessibility and security testing, English documentation.
 

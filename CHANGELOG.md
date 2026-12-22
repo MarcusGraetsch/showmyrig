@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+- Offline workflow swimlanes with dependency layers, branches, cycles, actor references, approval roles and human-review steps.
+- Direct agent handoffs/delegation, explicit outcome edges and resource references.
+- Four-page Architecture Showcase, with a deliberate private-preview gate.
+- Share Studio selection starters that reset fields, links and review state.
+- Loopback-only single-report HTTP viewer for local browser viewing or encrypted SSH forwarding.
+- Expanded fictional demo and workflow, viewer, projection and UI tests.
+
 ## 0.4.0
 - Experimental Docker and Podman collector with explicit context/connection and fixed metadata-only format templates.
 - Kubernetes owner UID matching, ReplicaSets, EndpointSlices, Ingress references, PVCs/PVs, optional namespace scope.

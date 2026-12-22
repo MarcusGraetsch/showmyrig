@@ -17,7 +17,7 @@ KINDS={
 }
 ALIASES={"platform":"plattform","host-vm":"vm","model":"modell","tool":"werkzeug","mcp":"mcp-server","database":"datenbank","storage":"datenspeicher","external-service":"externer-dienst","schedule":"zeitplan","trigger":"ausloeser","role":"rolle","identity":"identitaet","agent-platform":"plattform","k8s-cluster":"kubernetes-cluster","k8s-namespace":"namespace","k8s-workload":"workload","workflow-step":"workflow-schritt","auslöser":"ausloeser","identität":"identitaet"}
 PROOFS={"dokumentiert","konfiguriert","beobachtet","unbekannt","abgeleitet"}
-RELATIONS={"läuft_auf","laeuft_auf","nutzt","startet","übergibt_an","uebergibt_an","liest","schreibt","authentisiert_mit","erzeugt_aus","beschrieben_in","freigegeben_durch","geschützt_durch","geschuetzt_durch","enthaelt","enthält","enthalten_in","depends_on","verbindet_mit","deployed_on","installed_on","runs_on","uses","contains","triggers","handoff","reads","writes","configured_model","allows_skill","registered_with","configured_for","configured_skill","located_on","configured_in","owned_by","has_endpoint_slice","backend_ref","uses_claim","bound_to","uses_image","attached_to","mounts_volume"}
+RELATIONS={"läuft_auf","laeuft_auf","nutzt","startet","übergibt_an","uebergibt_an","liest","schreibt","authentisiert_mit","erzeugt_aus","beschrieben_in","freigegeben_durch","geschützt_durch","geschuetzt_durch","enthaelt","enthält","enthalten_in","depends_on","verbindet_mit","deployed_on","installed_on","runs_on","uses","contains","triggers","handoff","reads","writes","configured_model","allows_skill","registered_with","configured_for","configured_skill","located_on","configured_in","owned_by","has_endpoint_slice","backend_ref","uses_claim","bound_to","uses_image","attached_to","mounts_volume","assigned_to","delegates_to","on_success","on_failure","on_approval","on_rejection","approved_by","produces"}
 # Only allow reviewed technical metadata fields, never arbitrary config/env/logs.
 ATTRS={"os","betriebssystem","kernel","vcpu","cpu","ram","ram_gib","disk_gib","gpu","region","anbieter","provider","namespace","cluster","image","digest","replicas","port","protokoll","transport","lizenz","license","frequenz","zeitzone","timezone","cron","durchsetzung","hitl_stufe","stufe","status","version","dauer","timeout","modell","kritikalitaet","cpu_percent","ram_used_gib","disk_used_gib","token_input","token_output","cost_eur","measurement_kind","observation_window","driver"}
 SENSITIVE=re.compile(r"(?i)(?:-----BEGIN|(?:password|passwd|secret|token|api[_-]?key|authorization|credential|passwort|zugangsschl[üu]ssel)\s*[:=]|(?:bearer\s+|sk-(?:proj-)?|gh[pousr]_|github_pat_|AKIA|xox[baprs]-)[A-Za-z0-9_\-]{8,}|[a-z][a-z0-9+.-]*://[^\s/]+@|https?://[^\s]+\?|[A-Za-z0-9_\-]{40,})")
@@ -170,7 +170,7 @@ def load_shared(path):
 def render(data):
     payload=json.dumps(data,ensure_ascii=True,separators=(",",":"),allow_nan=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     tpl=(ROOT/"template.html").read_text()
-    return tpl.replace("/*__DATA__*/",payload,1).replace("/*__SHARE_CORE__*/",(ROOT/"share-core.js").read_text(),1).replace("/*__SHARE_UI__*/",(ROOT/"share-ui.js").read_text(),1)
+    return tpl.replace("/*__DATA__*/",payload,1).replace("/*__SHARE_CORE__*/",(ROOT/"share-core.js").read_text(),1).replace("/*__SHARE_UI__*/",(ROOT/"share-ui.js").read_text(),1).replace("/*__WORKFLOW_CORE__*/",(ROOT/"workflow-core.js").read_text(),1)
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
