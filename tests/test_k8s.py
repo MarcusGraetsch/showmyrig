@@ -82,6 +82,28 @@ class K8sTests(unittest.TestCase):
         svc = next(o for o in d["objekte"] if o["name"] == "svc")
         self.assertFalse(any(r["art"] in ("backend_ref", "has_endpoint_slice") for r in svc["beziehungen"]))
 
+    @patch("showmyrig.collect_k8s.query")
+    def test_argocd_repository_links_are_metadata_only(self, q):
+        rows = {
+            "applications.argoproj.io": obj("orders", "argocd", "00000012") +
+                row("G", "orders", "argocd", "https://git.example.test/team/orders.git?token=not-exported"),
+            "appprojects.argoproj.io": obj("platform", "argocd", "00000013") +
+                row("G", "platform", "argocd", "ssh://git@git.example.test/team/*"),
+        }
+        q.side_effect = lambda c, r, n, s=None: rows.get(r)
+        d = collect("cluster-a", "private-context")
+        apps = {o["name"]: o for o in d["objekte"]}
+        app_links = apps["orders"]["beziehungen"]
+        project_links = apps["platform"]["beziehungen"]
+        self.assertTrue(any(r["art"] == "configured_from" for r in app_links))
+        self.assertTrue(any(r["art"] == "allows_repository" for r in project_links))
+        repos = [o for o in d["objekte"] if o["typ"] == "repository"]
+        self.assertEqual(len(repos), 2)
+        self.assertIn("git.example.test/team/orders.git", {o["name"] for o in repos})
+        self.assertIn("git.example.test/team/*", {o["name"] for o in repos})
+        self.assertNotIn("token=not-exported", str(d))
+        self.assertNotIn("git@", str(d))
+
     @patch("showmyrig.collect_k8s.subprocess.run")
     def test_query_metadata_only(self, run):
         run.return_value.returncode = 0

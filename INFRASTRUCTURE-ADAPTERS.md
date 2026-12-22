@@ -31,8 +31,16 @@ Selected-field Go templates passed to `kubectl get`; each resource has a fixed t
 | Service → Pod | Direct reference projected from the verified Service/Slice/Pod associations (not packet tracing) |
 | Ingress → Service | Explicit same-namespace default or rule backend service name |
 | Pod → PVC → PV | Explicit claimName and PVC volumeName references, not mount/IO observation |
+| Argo CD Application/AppProject → repository | Repository host/path from fixed `repoURL` fields; credentials, query strings and fragments are removed before inventory output |
+| Cluster inventory | Metadata for ConfigMaps, Secret objects, ServiceAccounts, RBAC objects, CRDs, StorageClasses, ResourceQuotas and LimitRanges; data values and event text are excluded |
 
 No matching by generated names or arbitrary selectors. Missing/denied/ambiguous targets create evidence gaps; external endpoints, unsupported owner kinds and cross-namespace backend targets are not linked. Endpoint condition/health is not evaluated. Readiness and runtime traffic cannot be inferred. Owner references and Pod targetRef UID values are used locally for matching and not exported. A snapshot is not atomic; UID checks address some identity-reuse risks but not concurrent topology changes.
+
+Argo CD resources are optional CRDs. If they are installed and readable,
+Applications become `gitops-application` objects and AppProjects become
+`gitops-project` objects. Their repository references become separate
+`repository` objects with `configured_from` or `allows_repository` links. The
+collector never reads Secret resources or repository contents.
 
 Default all namespaces; repeat `--namespace` up to ten times for scoped collection. Scoped mode deliberately skips cluster-wide nodes/PVs unless `--cluster-resources` is selected; namespace lookups are filtered to the selected names. API authorization failures are not bypassed. Use scoped read-only RBAC. Queries have a timeout; outputs exceeding 12 MB or 100,000 rows are not processed; collection caps of 50,000 objects / 250,000 reference rows mark coverage as partial. These limits are not a guarantee of low peak CLI memory use.
 

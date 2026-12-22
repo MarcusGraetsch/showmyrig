@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 from pathlib import Path
 
 from .build import safe
@@ -27,6 +29,19 @@ RESOURCES = (
     ("endpointslices.discovery.k8s.io", "endpoint-slice", True),
     ("persistentvolumeclaims", "pvc", True),
     ("persistentvolumes", "pv", False),
+    ("applications.argoproj.io", "gitops-application", True),
+    ("appprojects.argoproj.io", "gitops-project", True),
+    ("configmaps", "config-map", True),
+    ("secrets", "secret", True),
+    ("serviceaccounts", "service-account", True),
+    ("roles.rbac.authorization.k8s.io", "role", True),
+    ("rolebindings.rbac.authorization.k8s.io", "role-binding", True),
+    ("clusterroles.rbac.authorization.k8s.io", "cluster-role", False),
+    ("clusterrolebindings.rbac.authorization.k8s.io", "cluster-role-binding", False),
+    ("customresourcedefinitions.apiextensions.k8s.io", "crd", False),
+    ("storageclasses.storage.k8s.io", "storage-class", False),
+    ("resourcequotas", "resource-quota", True),
+    ("limitranges", "limit-range", True),
 )
 OWNERS = {
     ("apps/v1", "Deployment"): "deployments.apps",
@@ -51,6 +66,25 @@ def valid_name(value):
 
 def valid_uid(value):
     return isinstance(value, str) and UID.fullmatch(value)
+
+
+def repository_ref(value):
+    """Return repository host/path without credentials or URL parameters."""
+    if not isinstance(value, str) or len(value) > 2048:
+        return None
+    try:
+        parsed = urlsplit(value.strip())
+    except ValueError:
+        return None
+    if parsed.scheme not in ("http", "https", "ssh", "git") or not parsed.hostname:
+        return None
+    host = parsed.hostname.lower()
+    path = parsed.path.rstrip("/")
+    if not re.fullmatch(r"[a-z0-9.-]{1,253}", host) or not path:
+        return None
+    if any(ch.isspace() for ch in path) or "@" in path:
+        return None
+    return host + path
 
 
 def oid(resource, namespace, name):
@@ -88,6 +122,11 @@ def template(resource):
                 "S\t" + origin + "\t" + field(".") + "\n{{end}}{{end}}"
                 "{{range .endpoints}}{{with .targetRef}}"
                 "E\t" + origin + "\t" + "\t".join(field(x) for x in (".kind", ".namespace", ".name", ".uid")) + "\n{{end}}{{end}}")
+    elif resource == "applications.argoproj.io":
+        row += "G\t" + origin + "\t" + field(".spec.source.repoURL") + "\n"
+        row += "{{range .spec.sources}}G\t" + origin + "\t" + field(".repoURL") + "\n{{end}}"
+    elif resource == "appprojects.argoproj.io":
+        row += "{{range .spec.sourceRepos}}G\t" + origin + "\t" + field(".") + "\n{{end}}"
     return header + row + "{{end}}"
 
 
@@ -141,6 +180,16 @@ def collect(alias, context, namespaces=(), cluster_resources=False):
         if rel not in obj["beziehungen"]:
             obj["beziehungen"].append(rel)
         return True
+
+    def repository(src, raw_url, relation):
+        ref = repository_ref(raw_url)
+        if not ref:
+            gap(src, "Repository reference is missing or unsafe")
+            return
+        rid = "repositories:" + hashlib.sha256(ref.encode()).hexdigest()[:24]
+        if rid not in objects:
+            add(rid, "repository", ref, {"host": ref.split("/", 1)[0]})
+        edge(src, rid, relation, "beobachtet")
 
     add("cluster", "kubernetes-cluster", alias)
     for resource, typ, namespaced in RESOURCES:
@@ -201,7 +250,7 @@ def collect(alias, context, namespaces=(), cluster_resources=False):
                     add(current, typ, name, attrs, status)
                     uids[current] = uid
                     refs.append(("placement", current, namespace, node))
-                elif tag in ("R", "C", "V", "I", "S", "E"):
+                elif tag in ("R", "C", "V", "I", "S", "E", "G"):
                     refs.append((tag, current, namespace, *rest))
     if not accepted:
         raise ValueError("No authorized Kubernetes metadata query succeeded")
@@ -245,6 +294,9 @@ def collect(alias, context, namespaces=(), cluster_resources=False):
             service_labels.setdefault(src, set()).add(oid("services", ns, rest[0]))
         elif tag == "E" and objects[src]["typ"] == "endpoint-slice" and len(rest) == 4:
             endpoint_refs.append((src, ns, *rest))
+        elif tag == "G" and len(rest) == 1:
+            relation = "configured_from" if objects[src]["typ"] == "gitops-application" else "allows_repository"
+            repository(src, rest[0], relation)
     slice_services = {}
     for src, names in service_labels.items():
         if len(names) != 1:

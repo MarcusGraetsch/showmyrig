@@ -2,6 +2,13 @@
 
 ShowMyRig separates observation, analysis and presentation.
 
+The private inventory is the complete technical view available from the
+explicitly authorized sources. Sharing is a separate, restrictive projection:
+it must never be treated as the inventory itself. Completeness means technical
+metadata, relationships, data-store metadata, workflow bindings and evidence;
+it does not mean secret values, credentials, private keys, prompts, chat or
+memory contents, logs, or document payloads.
+
 ```text
 Linux / VMs / Bare metal   Kubernetes              Agent platforms
              |                 |                        |
@@ -79,11 +86,11 @@ Full anonymization is not claimed: selected strings and relationship patterns ma
 | Adapter | Current state / future metadata |
 |---|---|
 | Linux | Basic platform / logical CPU / memory; optional dpkg and systemd system unit-file status |
-| Kubernetes | Explicit scoped field templates; UID-verified owner and EndpointSlice Pod references, Ingress backends, PVC/PV references |
+| Kubernetes | Explicit scoped field templates; workload, network, storage, policy, CRD and GitOps metadata with UID-verified references; Secret and ConfigMap values are excluded |
 | Docker/Podman | Experimental explicit-engine metadata, container state, image IDs (matched internally), networks and named volumes; metrics/limits future work |
 | Hermes/OpenClaw | Experimental selected-home metadata, explicit profile/agent, skill/plugin/MCP/model bindings and automation schedules; actual runtime activity, toolsets and approvals remain future work |
 | Codex/Claude Code | Configured agents, tools, plugins, hooks and permissions |
-| Git/IaC | Repository-to-build-to-deployment relationships |
+| Git/IaC | Repository-to-build-to-deployment relationships; GitOps repository references are collected from supported Argo CD resources |
 | Observability | Bounded metrics and costs without prompts or message content |
 
 No blind scans, credential reads, raw environment dumps, command-line capture, arbitrary code execution or secret resource exports. Collect only authorized sources and use read-only RBAC for Kubernetes.

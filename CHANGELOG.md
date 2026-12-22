@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Private inventory contract now distinguishes complete technical collection
+  from restrictive public sharing.
+- Kubernetes adapter recognizes Argo CD Applications and AppProjects and links
+  them to sanitized repository host/path objects without credentials or URL
+  parameters.
+
 ## 0.5.0
 - Offline workflow swimlanes with dependency layers, branches, cycles, actor references, approval roles and human-review steps.
 - Direct agent handoffs/delegation, explicit outcome edges and resource references.
