@@ -158,6 +158,22 @@ python3 -m showmyrig.build --shared showmyrig-shared.json -o received.local.html
 
 The HTML renderer embeds the projected JSON and static application code only, never the private rendered DOM. Both file formats identify themselves as a shared subset, not a complete or safety-certified architecture.
 
+## Local repository metadata
+
+Collect repository and GitOps markers from explicitly selected local roots:
+
+```bash
+python3 -m showmyrig.collect_repos \
+  --root workspace=/path/to/workspace \
+  --root projects=/path/to/projects \
+  -o private-snapshots/repositories.json
+```
+
+The repository collector records repository identity, branch, sanitized remote
+host/path and file-presence markers for workflows, Docker, Helm, Kustomize and
+Argo-related paths. It does not read source files, commits, credentials or
+repository contents.
+
 **Important:** this is data minimization, not guaranteed anonymization or DLP. Explicitly disclosed labels, topology and attributes may reidentify an environment or refer to hidden objects. Always review the exact export, and never distribute the private HTML. No secret values should enter the inventory in the first place.
 
 ## Architecture views

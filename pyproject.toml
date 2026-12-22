@@ -24,6 +24,7 @@ showmyrig-collect-linux = "showmyrig.collect_linux:main"
 showmyrig-collect-k8s = "showmyrig.collect_k8s:main"
 showmyrig-collect-agents = "showmyrig.collect_agents:main"
 showmyrig-collect-containers = "showmyrig.collect_containers:main"
+showmyrig-collect-repos = "showmyrig.collect_repos:main"
 showmyrig-serve = "showmyrig.serve:main"
 
 [tool.setuptools]

@@ -49,3 +49,11 @@ Reference: [Kubernetes owners and dependents](https://kubernetes.io/docs/concept
 ## UI and test scope
 
 Topology paths traverse explicit recorded references up to five links per path, not assumed routing; only selected or included objects appear. Source-pair cards show recorded cross-snapshot relationships, not physical topology. Search and source filters narrow visible paths; display and traversal limits keep large inventories readable. This is not a full graph database, visual firewall tool, or network policy analysis. Synthetic test fixtures verify matching and rejection, privacy field selection and export round-trips. Actual Docker, Podman, kubectl/cluster and visual browser verification remain necessary.
+
+## Local Git repositories
+
+The repository collector accepts explicit local roots and records Git root,
+current branch, sanitized remote host/path and bounded file-presence markers
+for common workflow and deployment paths. It does not read source contents,
+commit messages, diffs, credentials or working-tree payloads. Nested Git roots
+are kept as separate candidates and duplicate canonical roots are removed.
