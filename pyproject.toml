@@ -4,12 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "showmyrig"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local-first architecture explorer and selective sharing for AI operators"
 requires-python = ">=3.10"
 dependencies = []
 readme = "README.md"
 keywords = ["ai-agents", "architecture", "infrastructure", "openclaw", "hermes", "kubernetes", "homelab", "privacy", "visualization"]
+
+[project.optional-dependencies]
+agents = ["PyYAML>=6,<7", "json5>=0.9,<1"]
 
 [project.urls]
 Repository = "https://github.com/MarcusGraetsch/showmyrig"
@@ -19,6 +22,7 @@ Issues = "https://github.com/MarcusGraetsch/showmyrig/issues"
 showmyrig = "showmyrig.build:main"
 showmyrig-collect-linux = "showmyrig.collect_linux:main"
 showmyrig-collect-k8s = "showmyrig.collect_k8s:main"
+showmyrig-collect-agents = "showmyrig.collect_agents:main"
 
 [tool.setuptools]
 packages = ["showmyrig"]

@@ -129,6 +129,16 @@
           "ziel": "store",
           "nachweis": "konfiguriert",
           "ziel_snapshot": "demo-k8s"
+        },
+        {
+          "art": "configured_model",
+          "ziel": "model",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "allows_skill",
+          "ziel": "web-skill",
+          "nachweis": "konfiguriert"
         }
       ],
       "belege": [
@@ -157,6 +167,11 @@
         },
         {
           "art": "nutzt",
+          "ziel": "review-skill",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "allows_skill",
           "ziel": "review-skill",
           "nachweis": "konfiguriert"
         }
@@ -290,7 +305,7 @@
       "version": "unbekannt",
       "status": "konfiguriert",
       "attribute": {
-        "cron": "0 8 * * 1",
+        "cron": "0 9 * * 1",
         "zeitzone": "Europe/Berlin"
       },
       "beziehungen": [
@@ -322,6 +337,16 @@
         {
           "art": "startet",
           "ziel": "step1",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "configured_for",
+          "ziel": "researcher",
+          "nachweis": "konfiguriert"
+        },
+        {
+          "art": "configured_skill",
+          "ziel": "web-skill",
           "nachweis": "konfiguriert"
         }
       ],

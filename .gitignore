@@ -17,3 +17,6 @@ linux*.json
 cluster*.json
 .env
 .env.*
+agents*.json
+*-inventory.json
+private-snapshots/

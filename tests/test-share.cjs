@@ -28,6 +28,11 @@ const named=S.project(source,{...basic,objects:{"private-agent-id":{fields:["nam
 const escaped=S.project(source,{...basic,objects:{"private-agent-id":{label:"secret=abcdef"},"private-skill-id":{label:"</script><img src=x onerror=alert(1)>"}}});
 assert.equal(escaped.objects[0].name,"[redacted]");assert(!S.jsonForScript(escaped).includes("</script><img"));
 assert.equal(JSON.parse(S.jsonForScript(escaped)).objects[1].name,"</script><img src=x onerror=alert(1)>");
+// 9. New collector semantics survive explicit sharing without converting permissions into uses.
+const agentRels=["configured_model","allows_skill","registered_with","configured_for","configured_skill","configured_in","located_on"];
+const typed={...source,edges:agentRels.map(type=>({source:"private-agent-id",target:"private-skill-id",type,proof:"konfiguriert"}))};
+const typedShare=S.project(typed,{ids:basic.ids,edgeIndexes:agentRels.map((_,i)=>i)});
+assert.deepEqual(typedShare.edges.map(e=>e.type),agentRels);noLeak(typedShare);
 // 8. produce actual standalone share artifact using static parts from the built demo.
 const html=fs.readFileSync(path.resolve(__dirname,"../demo.html"),"utf8");
 const part=(id)=>{const a=html.match(new RegExp('^<script id="'+id+'">(.*?)^</script>',"ms"));assert(a,id);return a[1]};
@@ -37,4 +42,4 @@ for(const t of [hidden,"private-agent-id","private-machine-a","Rook Private Labe
 const embedded=JSON.parse(standalone.match(/<script id="inventory-data" type="application\/json">(.*?)<\/script>/s)[1]);assert.deepEqual(embedded,meta);
 assert.equal((standalone.match(/<script id="inventory-data" type="application\/json">/g)||[]).length,2,"one actual data block and one static generator string");
 if(process.argv[2]){fs.writeFileSync(process.argv[2]+".json",JSON.stringify(meta,null,2));fs.writeFileSync(process.argv[2]+".html",standalone)}
-console.log("8 selective-sharing scenarios passed (default deny, exact projection, links, boundary, attributes, name opt-in, escaping, HTML source isolation).");
+console.log("9 selective-sharing scenarios passed (default deny, exact projection, links, boundary, attributes, name opt-in, escaping, HTML source isolation).");

@@ -17,7 +17,7 @@ python3 -m showmyrig.build \
   -o demo-local.html
 ```
 
-Open the file in a browser. The included `demo.html` is a synthetic two-source example (26 objects and 28 explicit relationships).
+Open the file in a browser. The included `demo.html` is a synthetic two-source example (26 objects and 33 explicit relationships).
 
 Import your existing KATASTER-1 inventory:
 
@@ -45,6 +45,36 @@ python3 -m showmyrig.build --source linux-lab=linux-full.json --source cluster-l
 ```
 
 The Linux adapter queries basic OS and logical CPU/memory metadata; optional package and unit-file names and versions/enablement are not proof that a process is active. The Kubernetes adapter queries only selected metadata columns from namespaces, nodes and common workloads, pods, services and ingresses. It records explicitly supplied namespace / node memberships when the targets were included. It neither requests Secret resources nor stores full Kubernetes objects, environment values, pod logs or config contents. `kubectl` itself authenticates using its configured credentials; use a trusted installation, authorized context and read-only identity. Queries may be denied, and coverage remains partial. No sudo or unsolicited network scan. Adapter tests use simulated responses; no actual cluster was contacted during development.
+
+### OpenClaw and Hermes (experimental)
+
+Install the optional parsers for YAML and JSON5 (plain JSON works using the standard library):
+
+```bash
+python3 -m pip install -e '.[agents]'
+```
+
+Collect on the host that owns the explicitly selected homes. Do not copy raw configs to another machine:
+
+```bash
+mkdir -p private-snapshots
+python3 -m showmyrig.collect_linux --alias rig-a --packages --systemd -o private-snapshots/host.json
+python3 -m showmyrig.collect_agents \
+  --openclaw-root "$HOME/.openclaw" \
+  --hermes-root "$HOME/.hermes" \
+  --host-source rig-a \
+  -o private-snapshots/agents.json
+python3 -m showmyrig.build \
+  --source rig-a=private-snapshots/host.json \
+  --source agents-a=private-snapshots/agents.json \
+  -o private.local.html
+```
+
+Only pass roots that exist and which you are authorized to inspect. Use either platform alone if appropriate. Repeat `--hermes-root` for explicitly selected profile homes. OpenClaw skill directories in the home and its conventional workspace are inspected for file presence only; repeat `--openclaw-workspace PATH` for additional authorized workspaces. For OpenClaw automations, pass a dedicated, local, sanitized JSON jobs export (or legacy JSON jobs file) with `--openclaw-jobs-json PATH`. The collector does not run OpenClaw/Hermes commands, query gateways, open automation databases or read session histories. Hermes supports bounded reads of `config.yaml` and `cron/jobs.json`.
+
+A supplied host-source alias explicitly declares where the selected homes are located. It is not proof of running processes. Independently collect remote machines and clusters and use distinct source aliases. Never reuse a host alias for an unrelated machine.
+
+See [Agent adapter coverage](AGENT-ADAPTERS.md) for precise support, limitations and the privacy boundary.
 
 ## Share Studio
 
@@ -74,7 +104,8 @@ The HTML renderer embeds the projected JSON and static application code only, ne
 - Deployment and distributed-source maps
 - Network and data-flow relationships
 - Agent platforms, agents, skills, plugins, models and tools
-- Workflow relationships and explicit linear sequences
+- Agent profiles with configured models, allowed skills and recorded uses
+- Automation bindings (triggers, configured agents/capabilities) and explicit workflow sequences
 - Searchable inventories, repositories, supplemental CycloneDX BOMs
 - Governance and resources where structured data exists
 - Share Studio (independent HTML/JSON projection)
@@ -100,7 +131,7 @@ The Node tests cover the pure share projection, generated source isolation and a
 
 ## Roadmap
 
-- Versioned OpenClaw, Hermes, Codex and Claude Code metadata adapters with explicit profile/skill/plugin/agent/workflow relationships.
+- Expand and validate the experimental OpenClaw/Hermes adapters against real versioned deployments; add Codex and Claude Code metadata adapters.
 - Docker/Podman adapter and richer Kubernetes ownership/service relationships.
 - Stable canonical model and JSON Schema, richer graph layout and workflow swimlanes.
 - Per-view/published presets, owner review, comparison and SVG/PNG exports.
