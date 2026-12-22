@@ -174,6 +174,21 @@ host/path and file-presence markers for workflows, Docker, Helm, Kustomize and
 Argo-related paths. It does not read source files, commits, credentials or
 repository contents.
 
+Architecture markers from explicitly selected operations and project roots can
+be collected separately:
+
+```bash
+python3 -m showmyrig.collect_architecture \
+  --root operations=/path/to/operations \
+  --root projects=/path/to/projects \
+  -o private-snapshots/architecture.json
+```
+
+This records documented markers for services, schedules, dashboards, boards,
+agent platforms, connectors, workflow engines, Git services, identity
+providers and websites. A marker is evidence of a documented or configured
+component, not proof that it is currently running or connected.
+
 **Important:** this is data minimization, not guaranteed anonymization or DLP. Explicitly disclosed labels, topology and attributes may reidentify an environment or refer to hidden objects. Always review the exact export, and never distribute the private HTML. No secret values should enter the inventory in the first place.
 
 ## Architecture views

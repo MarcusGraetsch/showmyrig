@@ -116,12 +116,12 @@ class Inventory:
         self.objects = {}
         self.coverage = []
 
-    def add(self, scope, kind, key, name, proof="konfiguriert", status="configured", attrs=None):
+    def add(self, scope, kind, key, name, proof="konfiguriert", status="configured", attrs=None, purpose=""):
         oid = scope + ":" + kind + ":" + hashlib.sha256(key.encode()).hexdigest()[:20]
         if oid not in self.objects:
             self.objects[oid] = {
                 "id": oid, "typ": kind, "name": name, "status": status, "version": "",
-                "attribute": attrs or {}, "beziehungen": [], "luecken": [],
+                "zweck": purpose, "attribute": attrs or {}, "beziehungen": [], "luecken": [],
                 "belege": [],
             }
         item = self.objects[oid]
@@ -256,8 +256,13 @@ def discover(inv, scope, prefix, platform, config, hermes=False, legacy_jobs=Non
         # Job titles, IDs, prompts, payloads, commands, destinations and arbitrary
         # schedule text may contain secrets. Use opaque ordinal labels only.
         key = str(index)
-        workflow = inv.add(prefix, "workflow", "job-" + key, "Scheduled workflow " + key,
-                           status=enabled(job.get("enabled")))
+        raw_label = job.get("name", job.get("label", job.get("title")))
+        safe_label = safe(raw_label, 80) if isinstance(raw_label, str) else ""
+        label = safe_label if safe_label != "[redacted]" and not re.search(r"(?i)(private|secret|token|password|credential|prompt|content)", safe_label) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _./:@+\-]{0,79}", safe_label.strip()) else "Scheduled workflow " + key
+        owner_label = identifier(job.get("agentId"))
+        purpose = "Scheduled automation" + (" for " + owner_label if owner_label else "")
+        workflow = inv.add(prefix, "workflow", "job-" + key, label.strip(),
+                           status=enabled(job.get("enabled")), purpose=purpose)
         inv.edge(workflow, p, "enthalten_in")
         owner = agents.get("profile") if hermes else agents.get(identifier(job.get("agentId")))
         if owner:

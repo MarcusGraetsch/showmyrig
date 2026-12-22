@@ -10,6 +10,8 @@
   with bounded metadata-only discovery.
 - Added an explicit local repository collector for sanitized remotes and
   deployment/pipeline markers without source or commit content.
+- Added an architecture-marker collector for documented services, workflows,
+  dashboards, connectors, websites and identity/Git services.
 
 ## 0.5.0
 - Offline workflow swimlanes with dependency layers, branches, cycles, actor references, approval roles and human-review steps.

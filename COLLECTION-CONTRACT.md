@@ -90,7 +90,7 @@ Full anonymization is not claimed: selected strings and relationship patterns ma
 | Docker/Podman | Experimental explicit-engine metadata, container state, image IDs (matched internally), networks and named volumes; metrics/limits future work |
 | Hermes/OpenClaw | Experimental selected-home metadata, explicit profile/agent, skill/plugin/MCP/model bindings and automation schedules; actual runtime activity, toolsets and approvals remain future work |
 | Codex/Claude Code | Configured agents, tools, plugins, hooks and permissions |
-| Git/IaC | Repository-to-build-to-deployment relationships; GitOps repository references are collected from supported Argo CD resources |
+| Git/IaC | Repository-to-build-to-deployment relationships; GitOps repository references are collected from supported Argo CD resources; explicit local project and operations markers add documented service, dashboard and workflow context |
 | Observability | Bounded metrics and costs without prompts or message content |
 
 No blind scans, credential reads, raw environment dumps, command-line capture, arbitrary code execution or secret resource exports. Collect only authorized sources and use read-only RBAC for Kubernetes.
