@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://showmyrig.dev/schema/rig.schema.json",
+  "title": "ShowMyRig Rig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "nodes", "edges", "governance"],
+  "properties": {
+    "meta": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "schema_version", "mode", "state"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "schema_version": { "type": "string", "const": "1.0.0" },
+        "mode": { "enum": ["private", "public"] },
+        "state": { "enum": ["ist", "soll"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "privacy_seed": { "type": "string", "minLength": 1 }
+      }
+    },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "governance": { "$ref": "#/$defs/governance" }
+  },
+  "$defs": {
+    "classification": { "enum": ["public", "internal", "confidential", "secret"] },
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "label", "layer", "privacy_classification", "position"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9._:-]+$" },
+        "type": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "layer": { "enum": ["infra", "platform", "network", "storage", "iam", "observability", "agent", "workflow", "data", "governance"] },
+        "provider": { "type": "string" },
+        "attributes": { "type": "object" },
+        "privacy_classification": { "$ref": "#/$defs/classification" },
+        "position": { "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "source", "target", "kind", "privacy_classification"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 }, "source": { "type": "string" }, "target": { "type": "string" },
+        "kind": { "type": "string", "minLength": 1 }, "direction": { "enum": ["unidirectional", "bidirectional"] },
+        "label": { "type": "string" }, "protocol": { "type": "string" },
+        "privacy_classification": { "$ref": "#/$defs/classification" }
+      }
+    },
+    "governance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policies", "owners", "compliance_tags"],
+      "properties": {
+        "policies": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "status", "severity"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "status": { "enum": ["compliant", "non_compliant", "unknown", "not_applicable"] }, "severity": { "enum": ["low", "medium", "high", "critical"] } } } },
+        "owners": { "type": "array", "items": { "type": "string" } },
+        "compliance_tags": { "type": "array", "items": { "type": "string" } },
+        "last_reviewed": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
