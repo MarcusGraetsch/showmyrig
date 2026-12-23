@@ -50,3 +50,15 @@ test("governance policies report deterministic infrastructure risks", () => {
   assert.ok(findings.some((finding) => finding.rule === "no-insecure-http"));
   assert.deepEqual(findings.map((finding) => finding.id), [...findings].sort((a, b) => a.id.localeCompare(b.id)).map((finding) => finding.id));
 });
+
+test("all canonical example rigs satisfy the runtime contract", () => {
+  for (const name of ["openclaw-rig.json", "hermes-rig.json", "k8s-rig.json", "rag-rig.json"]) {
+    const rig = JSON.parse(fs.readFileSync(path.join(root, "examples", name), "utf8"));
+    assert.deepEqual(rig.meta.schema_version, "1.0.0");
+    assert.deepEqual(rig.nodes.map((node) => node.id).length, new Set(rig.nodes.map((node) => node.id)).size, name);
+    for (const edge of rig.edges) {
+      assert.ok(rig.nodes.some((node) => node.id === edge.source), `${name}: missing source`);
+      assert.ok(rig.nodes.some((node) => node.id === edge.target), `${name}: missing target`);
+    }
+  }
+});
