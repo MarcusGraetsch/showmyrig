@@ -288,4 +288,111 @@ Als OpenClaw-Nutzer möchte ich mein Rig per Knopfdruck für das öffentliche Te
 AC-10.1: Umschalten in den „Public Mode" ersetzt alle privaten IPv4/IPv6-Adressen, Domainnamen, Hash-Secrets und API-Tokens durch deterministische Platzhalter (z. B. host-01.corp.internal → rig-node-alpha.net).
 AC-10.2: Attribute mit der Einstufung privacy_classification: "secret" werden im Public-Export vollständig entfernt.
 US-11: Pre-Share Diff & Freigabe-Inspektion
-Als sicherheitsbewusster Anwender möchte ich vo
+Als sicherheitsbewusster Anwender möchte ich vor dem Teilen ein Side-by-Side-Diff sehen und Werte gezielt überschreiben.
+
+AC-11.1: Ein modaler Dialog vergleicht rig.private.json und rig.public.json vor dem Abspeichern.
+AC-11.2: Einzelne Maskierungen können manuell per Toggle entsperrt oder zusätzlich geschwärzt werden.
+Epic F: Governance, Security & Compliance
+US-12: Richtlinienprüfungen & Risikoanalyse
+Als Compliance-Officer möchte ich Architektur-Anti-Patterns und Sicherheitslücken automatisiert erkennen.
+
+AC-12.1: Validierungsregeln prüfen: (a) Öffentliche Inferenz-Endpunkte ohne Autorisierung, (b) Agenten ohne definierte Guardrails, (c) Kanten über unsichere Protokolle (http:// im Produktivnetz).
+AC-12.2: Verstöße werden mit Severity-Icons (Warning/Critical) am jeweiligen Node markiert.
+US-13: Komponenten-Ownership & Audit-Trails
+Als Teamleiter möchte ich Eigentümer, Freigabedaten und Compliance-Tags festlegen und auditieren können.
+
+AC-13.1: Jedes Node-Element unterstützt die Felder owners, compliance_tags und last_reviewed.
+AC-13.2: Filter ermöglichen das Auffinden aller Komponenten mit überfälligem Review-Datum (> 90 Tage).
+Epic G: AIDevOps, Prompt-Export & Repository-Refactoring
+US-14: IST/SOLL-Diff als KI-Agenten-Prompt exportieren
+Als Cloud-/KI-Architekt möchte ich nach dem Modellieren von IST- und SOLL-Zustand per Knopfdruck einen vollständigen Ausführungs-Prompt generieren, um ihn direkt an autonome Coding-Agenten (Codex, Claude Code, OpenClaw, Hermes) zur automatisierten Umsetzung zu übergeben.
+
+AC-14.1: Der Prompt-Compiler bündelt IST-Zustand, SOLL-Zustand, das exakte Delta (hinzugefügte, geänderte, entfernte Komponenten) sowie Governance-Prüfungen in ein strukturiertes Markdown/XML-Prompt-Bundle.
+AC-14.2: Der generierte Prompt enthält klare Handlungsanweisungen, technische Guardrails, Ziel-Stacks und überprüfbare Akzeptanzkriterien für den Ziel-Agenten.
+AC-14.3: Bei aktivem Public-Modus respektiert der Prompt-Compiler alle Maskierungsregeln und gibt niemals vertrauliche IPs, Secrets oder Domainnamen im Prompt aus.
+US-15: Modulares Prompt-Snippet für bestehende Workflows
+Als Entwickler möchte ich wahlweise nur ein kompaktes Prompt-Fragment einer Teildomäne kopieren können, um es flexibel in bestehende Prompts, Repositories oder Tickets einzubinden.
+
+AC-15.1: Der Nutzer kann per UI-Selektion oder CLI-Flag (z. B. --scope=k8s oder --scope=rag) isolierte Teil-Prompts generieren.
+AC-15.2: Das Snippet lässt sich mit einem Klick in die Zwischenablage kopieren und nahtlos in AGENTS.md oder GitHub Issues einfügen.
+US-16: Repository-Refactoring & Legacy-Bestandsaufnahme
+Als Projekt-Maintainer möchte ich das bestehende Repository MarcusGraetsch/showmyrig vor Schreibarbeiten systematisch auditieren, damit funktionierende Kernbestandteile gesichert und Altlasten gezielt entfernt werden.
+
+AC-16.1: Eine strukturierte Matrix klassifiziert bestehende Dateien in Keep, Refactor und Remove.
+AC-16.2: Die neue Monorepo-Struktur wird sauber aufgesetzt, ohne verwaiste Alt-Abhängigkeiten oder defekte Skripte zu übernehmen.
+6. Umsetzungs-Roadmap für KI-Coding-Agenten
+
+
+Phase
+Fokus
+Kern-Deliverables
+Definition of Done (DoD)
+Phase 0: Repository Audit & Clean Reset
+Bestandsaufnahme & Bereinigung
+• Systematisches Audit von MarcusGraetsch/showmyrig• Klassifikationsmatrix (Keep / Refactor / Remove)• Bereinigung veralteter Altlasten• Neues Monorepo-Scaffolding
+Audit-Report liegt vor; sauberes pnpm-Monorepo-Grundgerüst ohne Altlasten initialisiert.
+Phase 1: Core Foundation & Viewer
+Monorepo-Setup & Visualisierung
+• Monorepo-Pakete (core, cli, web, prompt-compiler)• JSON-Schema & TypeScript-Typen• React Flow Canvas mit Custom Nodes• ELKjs-Hierarchie-Layout
+pnpm build fehlerfrei. 3 Beispieldatensätze (K8s, OpenClaw, RAG) laden und rendern hierarchisch im Browser.
+Phase 2: Scanner & Redaction Engine
+Discovery & Datenschutz
+• CLI Scanner für Docker & K8s• OpenClaw/Hermes-Config-Parser• Deterministische Redaction-Pipeline• Pre-Share Diff Modal in UI
+100 % Unit-Test-Abdeckung für Redaction Engine; Zero-Leakage von Secrets in Public-Testläufen nachgewiesen.
+Phase 3: Workflows, Diff & AIDevOps Prompt-Compiler
+Dynamik & Prompt-Synthese
+• SOLL-Branching & visueller IST/SOLL-Diff• showmyrig-prompt-compiler Engine• Full-Prompt & Snippet-Export (Markdown/XML)• Side-by-Side Diff-Ansicht & Graph-RAG-Badges
+Nutzer kann IST erfassen, SOLL bearbeiten und per 1-Klick einen validen, sofort ausführbaren Umbau-Prompt für Coding-Agenten exportieren.
+Phase 4: Governance & Enterprise Sharing
+Richtlinien & Exportformate
+• Integrierte Regelprüfung (YAML-Rules)• Compliance-Badges & Filter• Exporte: Prompt-Bundle, SVG, PNG, Mermaid• Dokumentations-Generator
+Regelwerk meldet mindestens 5 Standard-Anti-Patterns; Export-Mermaid- und Prompt-Dateien funktionieren fehlerfrei mit Ziel-Agenten.
+
+7. Arbeitsanweisungen (Prompt-Hinweise) für Codex & KI-Agenten
+Beim Bearbeiten von Code-Artefakten in diesem Repository sind folgende Richtlinien zwingend einzuhalten:
+
+Local-First & Zero-Telemetry: Niemals externe SDKs einbinden, die Analysedaten, Nutzungsmetriken oder Graphen-Payloads an zentrale Server übertragen. Alle Berechnungen laufen im Browser oder in der lokalen Node.js-CLI.
+Schema-First-Prinzip: Vor der Implementierung neuer Features oder visueller Attribute muss die Datei packages/core/src/schema/rig.schema.json angepasst und der Typen-Build (pnpm run generate:types) ausgeführt werden.
+Deterministische Sanitization: Die Redaction Engine darf keinen Zufallscode ohne festen Seed verwenden. Identische sensible Strings müssen in einem Lauf konsistent zum identischen Token pseudonymisiert werden.
+Architektonische Trennung:
+packages/core: Enthält ausschließlich reine Schemata, Validatoren, Redaction-Algorithmen und mathematische Graph-Berechnungen (ohne DOM/React-Abhängigkeiten).
+packages/cli: Verantwortlich für System-I/O, Dateisystemzugriff, Shell-Execution und Scanner.
+packages/web: Verantwortlich für UI, State-Management, Canvas-Rendering und Benutzerinteraktion.
+Keine ungetesteten Sanitization-Routinen: Für jede Regex-Änderung in der Redaction-Engine sind Test-Fixtures mit Testschlüsseln, JWTs, IPv4/IPv6-Adressen und internen Hostnamen in packages/core/tests/redaction.spec.ts anzulegen.
+
+8. Codex Development Prompt für den Umbau von ShowMyRig
+Kopiere diesen Prompt direkt in eine KI-Agenten-Sitzung (Codex, Claude Code, OpenClaw, Hermes), um das Refactoring im Repository MarcusGraetsch/showmyrig strukturiert und kontrolliert durchzuführen:
+
+Du bist der leitende Software-Architekt und Senior Full-Stack-Engineer für das Projekt ShowMyRig.
+Repository: MarcusGraetsch/showmyrig
+
+KONTEXT & AUFTRAG:
+Das bestehende Repository liefert bisher unzureichende Ergebnisse und muss grundlegend refaktoriert und neu strukturiert werden.
+Führe KEINE unüberlegten Ad-hoc-Patches durch. Arbeite strikt nach dem AIDevOps-Prinzip:
+"Crawl IST-Architektur -> Visual Human-on-Canvas Modeling (SOLL) -> Export von agentenbereiten Ausführungs-Prompts".
+
+BEFOLGE EXAKT DIESEN DREISTUFIGEN ABLAUF:
+
+SCHRITT 1: REPOSITORY-AUDIT & BESTANDSAUFNAHME (Phase 0)
+- Untersuche den aktuellen Stand im Repository MarcusGraetsch/showmyrig.
+- Erstelle eine prägnante Bestandsaufnahme mit drei Kategorien:
+  1. KEEP: Wiederverwendbare Logik, Typen, Assets oder Konfigurationsansätze.
+  2. REFACTOR: Komponenten, die modularisiert und an die neue Zielarchitektur angepasst werden müssen.
+  3. REMOVE: Veraltetes, redundantes oder fehlerhaftes Material, das restlos gelöscht werden soll.
+- Präsentiere diesen Audit-Report und warte auf Freigabe bzw. Bestätigung.
+
+SCHRITT 2: ARCHITEKTUR- & REFACTORING-PLAN (Phasen 1 bis 3)
+- Schlage die Monorepo-Struktur vor (pnpm Workspaces):
+  * packages/core: rig.schema.json, Schema-Typen, deterministische Redaction-Engine, Diff-Logik.
+  * packages/prompt-compiler: Kompilierung von (IST, SOLL, Diff, Governance) in Full-Prompt und Snippets.
+  * packages/cli: Scanner für Docker, Kubernetes und AI-Harnesses (OpenClaw, Hermes).
+  * packages/web: Vite, React 18+, @xyflow/react, elkjs, Zustand Store, AIDevOps Export Modal.
+- Definiere die Migrationsschritte in kleinen, unabhängig testbaren Inkrementen.
+
+SCHRITT 3: SCHRITTWEISE IMPLEMENTIERUNG & TESTING
+- Nach Bestätigung: Baue zuerst packages/core mit robuster Testabdeckung (insb. Redaction & Schema).
+- Implementiere packages/prompt-compiler mit deterministischem Markdown/XML-Prompt-Export.
+- Implementiere packages/cli und packages/web sukzessive.
+- Halte alle Commits atomar, sauber dokumentiert und stelle sicher, dass pnpm build und pnpm test durchlaufen.
+
+Beginne jetzt mit SCHRITT 1: Führe das Audit des Repositories durch und liste die Bestandsaufnahme auf.
