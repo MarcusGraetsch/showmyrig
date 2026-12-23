@@ -15,4 +15,4 @@ The repository is a local-first pnpm workspace. The release version is kept cons
 
 ## Tagging
 
-After explicit maintainer approval, create an annotated tag matching the package version, for example `v0.6.0`, and push the branch and tag through the normal repository workflow. This procedure does not publish private rigs or generated reports.
+After explicit maintainer approval, create an annotated tag matching the package version, for example `v0.7.0`, and push the branch and tag through the normal repository workflow. This procedure does not publish private rigs or generated reports.

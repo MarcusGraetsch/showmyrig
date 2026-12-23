@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+- Added ELKjs graph auto-layout and visible architecture groups.
+- Added workflow/dataflow view with sequenced and animated edges.
+- Added heuristic RAG pattern detection for Naive, Hybrid, CRAG, GraphRAG and Agentic RAG.
+- Added deterministic Mermaid, SVG and PNG exports.
+- Added CLI public redaction workflow with pre-share diff and export validation.
+- Added governance policy findings, JSON/YAML exports and Chromium/axe-core E2E coverage.
+
 ## 0.6.0
 - Replaced the legacy Python/embedded-JavaScript prototype with a schema-first pnpm monorepo.
 - Added canonical Rig schema, validation, deterministic diff and public redaction with pre-share diff.

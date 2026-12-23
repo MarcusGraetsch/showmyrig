@@ -1,7 +1,7 @@
 # SHOWMYRIG_SPEC.md – Umsetzungsstatus
 
 **Stand:** 2026-12-23
-**Release-Basis:** `v0.6.0`
+**Release-Basis:** `v0.7.0` (Release-Vorbereitung, Tag/Push noch ausstehend)
 
 ## Zusammenfassung
 
