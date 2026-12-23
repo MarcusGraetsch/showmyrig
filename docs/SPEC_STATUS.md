@@ -39,7 +39,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | JSON-/YAML-Export | Teilweise | Rig-/Governance-nahe Ausgaben vorhanden; vollständiger schema-konformer Exportpfad aus jedem UI-Zustand fehlt. |
 | Mermaid-Export | Teilweise | Deterministischer `flowchart TD`-Export und Web-Download vorhanden; komplexe Gruppen-/Workflow-Semantik fehlt noch. |
 | SVG-/PNG-Export | Teilweise | Lokaler SVG-/PNG-Export aus dem sichtbaren Canvas vorhanden; Styling-Themes, große Graphen und pixelgenaue Dokumentexporte brauchen noch Härtung. |
-| Browser-E2E | Teilweise | Fünf Chromium-/Playwright-Tests für IST/SOLL, Prompt/Public-Share, Workflow, SVG/PNG/Prompt/Public-JSON-Dateiinhalte und mobilen Viewport; weitere Browser-/Accessibility-Matrix fehlt noch. |
+| Browser-E2E | Teilweise | Sieben Chromium-/Playwright-Tests für IST/SOLL, Prompt/Public-Share, Workflow, Export-Dateiinhalte, mobilen Viewport, axe-core-Schweregrade und Keyboard-Fokus; weitere Browser-/Accessibility-Matrix bleibt möglich. |
 | CI | Erledigt | GitHub-Actions-Workflow und lokaler `pnpm verify` vorhanden; der Remote-CI-Lauf wurde nicht separat beobachtet. |
 
 ## Wichtigste Abweichungen

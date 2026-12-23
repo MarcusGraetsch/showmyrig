@@ -12,6 +12,7 @@
     "e2e": "corepack pnpm exec playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.5",
     "@playwright/test": "^1.49.1",

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs/promises";
 
 test("loads a local rig and supports IST/SOLL editing", async ({ page }) => {
@@ -71,4 +72,22 @@ test.describe("mobile viewer", () => {
     await expect(page.getByRole("button", { name: "Export prompt" })).toBeVisible();
     await expect(page.getByText("Detected RAG:")).toBeVisible();
   });
+});
+
+test("has no critical or serious accessibility violations on the main viewer", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load OpenClaw example" }).click();
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter((violation) => ["critical", "serious"].includes(violation.impact ?? ""));
+  expect(severe, severe.map((violation) => `${violation.id}: ${violation.help}`).join("\n")).toEqual([]);
+});
+
+test("core actions are reachable by keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load OpenClaw example" }).focus();
+  await expect(page.getByRole("button", { name: "Load OpenClaw example" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Auto layout" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Workflow view" })).toBeFocused();
 });
