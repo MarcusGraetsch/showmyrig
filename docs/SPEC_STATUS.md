@@ -1,0 +1,59 @@
+# SHOWMYRIG_SPEC.md – Umsetzungsstatus
+
+**Stand:** 2026-12-23
+**Release-Basis:** `v0.6.0`
+
+## Zusammenfassung
+
+Der zentrale Local-First-Workflow ist als funktionierender Prototyp vorhanden:
+
+```text
+Rig-Import -> Schema-/Runtime-Prüfung -> IST/SOLL-Diff -> Governance ->
+Public-Redaction/Pre-Share-Review -> Markdown/XML-Agentenprompt
+```
+
+Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen sind die vollständige interaktive Modellierung, Auto-Layout, Workflow-/RAG-Sichten, Exportformate und eine produktionsreife Redaction-/Scanner-Testmatrix.
+
+## Statusmatrix
+
+| Spezifikationsbereich | Status | Begründung |
+|---|---|---|
+| Local-First / Zero-Telemetry | Erledigt | Browser-/CLI-Berechnungen lokal, kein Backend und keine Tracking-SDKs. |
+| Monorepo `core` / `cli` / `prompt-compiler` / `web` | Erledigt | Vier Packages, pnpm-Lockfile, Build-/Typecheck-/Test-Skripte und CI vorhanden. |
+| Kanonisches `rig.schema.json` | Teilweise | Schema und Runtime-Validierung vorhanden; die Spec beschreibt zusätzlich eine reichere `meta.ist`/`meta.soll`-Struktur, die aktuell als `meta.state` modelliert ist. |
+| IST-/SOLL-Fork und Node-Diff | Teilweise | Fork, Added/Modified/Removed und einfache SOLL-Edits vorhanden; vollständiger Edge-/Gruppen-/Layout-Diff fehlt. |
+| Docker Compose Scanner | Teilweise | Services, Images und explizite `depends_on`-Kanten; Volumes, Networks, Env-Referenzen und Unsupported-Wrapper fehlen. |
+| Kubernetes Scanner | Teilweise | YAML-Ressourcen, Replikas, Service-Typ und begrenzte Owner-Edges; keine vollständige Spec-Abdeckung, Selector-/UID-/Storage-/GitOps-Semantik fehlt. |
+| OpenClaw-/Hermes-Importer | Teilweise | Strukturmarker, Namen, Provider und Versionen; keine versionsspezifische Config-Abdeckung und kein Laufzeit-/Unreachable-Modell. |
+| Terraform-State-Import | Offen | Nicht implementiert. |
+| Deterministische Redaction | Teilweise | Deterministische IDs, IP-/Host-/Secret-Masking und Pre-Share-Diff vorhanden; Regex-/Klassifikator-Matrix ist noch nicht vollständig gegen IPv6, Pfade, URLs, JWTs, Tenant-IDs und Re-Identifikation abgesichert. |
+| Public Share Review | Erledigt | Side-by-side-Diff, Bestätigung und Public-JSON-Download vorhanden. |
+| Prompt Full-Prompt | Erledigt | Markdown/XML mit IST, SOLL, Delta, Governance, Findings, Guardrails und Akzeptanzkriterien. |
+| Prompt Snippet | Teilweise | Deterministisches Delta-Snippet vorhanden; UI-/CLI-Scope-Selektion für `k8s`, `rag` und andere Teildomänen fehlt. |
+| React-/xyflow-Canvas | Teilweise | Lokaler Canvas, Layer-Filter, Inspector, Node hinzufügen/entfernen und Label-Edit vorhanden. |
+| ELKjs-/Dagre-Auto-Layout | Offen | Keine ELKjs-/Dagre-Integration. |
+| Gruppen / Cluster / Infrastruktur-View | Offen | Keine echten Sub-Canvas-Gruppen oder Cluster-Nesting-Modelle. |
+| Workflow-/Datenfluss-View | Offen | Keine separate Workflow-Ansicht, animierten Flüsse oder nummerierten Sequenzen. |
+| RAG-Pattern-Erkennung | Offen | RAG-Fixture vorhanden, aber keine automatische Naive-/Hybrid-/CRAG-/GraphRAG-/Agentic-RAG-Klassifikation. |
+| Governance / Policy Checks | Teilweise | Versionierte Basisregeln und Web-Findings vorhanden; kein YAML-Regelwerk, kein Audit-Trail, keine Owner-/Review-Historie und keine vollständige Anti-Pattern-Abdeckung. |
+| JSON-/YAML-Export | Teilweise | Rig-/Governance-nahe Ausgaben vorhanden; vollständiger schema-konformer Exportpfad aus jedem UI-Zustand fehlt. |
+| Mermaid-Export | Offen | Nicht implementiert. |
+| SVG-/PNG-Export | Offen | Nicht implementiert. |
+| Browser-E2E | Offen | Nur Build-Smoke-Test; kein echter Chromium-/Playwright-E2E-Lauf. |
+| CI | Erledigt | GitHub-Actions-Workflow und lokaler `pnpm verify` vorhanden; der Remote-CI-Lauf wurde nicht separat beobachtet. |
+
+## Wichtigste Abweichungen
+
+1. Das aktuelle Schema ist eine belastbare Foundation, aber noch nicht der vollständige Spezifikationsvertrag für alle Infrastruktur-, Workflow-, MCP-, GitOps- und Governance-Felder.
+2. Der Web-Viewer ist derzeit ein funktionierender Editor-Slice, keine vollständige draw.io-ähnliche Architektur- und Workflow-Anwendung.
+3. Die Redaction ist deterministisch, aber noch keine nachgewiesene DLP-/Leakage-Garantie. Die Spec fordert dafür eine deutlich breitere automatisierte Testmatrix.
+4. Mermaid, SVG, PNG, ELKjs/Dagre, RAG-Erkennung, Terraform und vollständige Workflow-Modellierung fehlen.
+
+## Empfohlene Reihenfolge
+
+1. Schema v1.1 mit vollständiger IST/SOLL-, Edge-, Flow-, Governance- und Export-Semantik.
+2. Core-Redaction-Testmatrix für alle geforderten Leak-Klassen.
+3. Web-Auto-Layout, Gruppen und Workflow-/Datenfluss-Ansichten.
+4. Mermaid/SVG/PNG-Exporte.
+5. RAG-Pattern-Erkennung und Governance-Regeldateien.
+6. Browser-E2E und anschließender Release `0.7.0`.
