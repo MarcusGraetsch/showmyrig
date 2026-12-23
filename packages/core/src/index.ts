@@ -24,6 +24,8 @@ export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: Priv
 export interface RigDiff { added: string[]; modified: string[]; removed: string[]; unchanged: string[] }
 export interface ValidationIssue { path: string; message: string }
 export interface PolicyFinding { id: string; rule: string; severity: "low" | "medium" | "high" | "critical"; message: string; node_id?: string; edge_id?: string; policy_version?: string }
+export type RagPattern = "naive-rag" | "hybrid-rag" | "crag" | "graphrag" | "agentic-rag";
+export interface RagPatternMatch { pattern: RagPattern; confidence: "low" | "medium" | "high"; node_ids: string[]; rationale: string }
 export const POLICY_VERSION = "1.0.0";
 export { redactPublic } from "./redaction.js";
 export type { PreShareDiffEntry, RedactionChange, RedactionResult } from "./redaction.js";
@@ -54,6 +56,24 @@ export function serializeGovernance(governance: Governance, findings: PolicyFind
   if (governance.last_reviewed) lines.push(`  last_reviewed: ${JSON.stringify(governance.last_reviewed)}`);
   lines.push("findings:");
   for (const finding of payload.findings) lines.push(`  - id: ${JSON.stringify(finding.id)}`, `    rule: ${JSON.stringify(finding.rule)}`, `    severity: ${finding.severity}`, `    message: ${JSON.stringify(finding.message)}`);
+  return `${lines.join("\n")}\n`;
+}
+
+export function detectRagPatterns(rig: Rig): RagPatternMatch[] {
+  const nodes = rig.nodes, types = new Set(nodes.map((node) => node.type.toLowerCase())), ids = (wanted: string[]) => nodes.filter((node) => wanted.some((term) => node.type.toLowerCase().includes(term))).map((node) => node.id).sort();
+  const matches: RagPatternMatch[] = [];
+  if (["router", "query_decomposer", "evaluator", "reflection", "tool"].some((type) => types.has(type)) && rig.edges.some((edge) => edge.source === edge.target || edge.kind.includes("loop") || edge.kind.includes("reflect"))) matches.push({ pattern: "agentic-rag", confidence: "medium", node_ids: ids(["router", "query", "agent", "tool", "evaluator"]), rationale: "Router/tool/evaluator loop detected." });
+  if (types.has("confidence_evaluator") || types.has("corrective_retrieval") || types.has("crag")) matches.push({ pattern: "crag", confidence: "high", node_ids: ids(["confidence", "evaluator", "retrieval", "llm"]), rationale: "Corrective retrieval evaluator detected." });
+  if (types.has("knowledge_graph") || types.has("graph_db") || types.has("entity_extractor")) matches.push({ pattern: "graphrag", confidence: "high", node_ids: ids(["graph", "entity", "vector", "llm"]), rationale: "Graph retrieval component detected." });
+  if (types.has("vector_db") && (types.has("search_index") || types.has("bm25")) && (types.has("reranker") || types.has("cross_encoder"))) matches.push({ pattern: "hybrid-rag", confidence: "high", node_ids: ids(["vector", "search", "bm25", "rerank", "llm"]), rationale: "Vector and lexical retrieval with reranking detected." });
+  if (types.has("vector_db") && types.has("llm_endpoint")) matches.push({ pattern: "naive-rag", confidence: "medium", node_ids: ids(["query", "vector", "embedding", "llm"]), rationale: "Vector retrieval followed by an LLM endpoint detected." });
+  return matches.sort((a, b) => a.pattern.localeCompare(b.pattern));
+}
+
+export function exportMermaid(rig: Rig): string {
+  const safe = (value: string) => value.replace(/[^a-zA-Z0-9_]/g, "_");
+  const nodes = [...rig.nodes].sort((a, b) => a.id.localeCompare(b.id));
+  const lines = ["flowchart TD", ...nodes.map((node) => `  ${safe(node.id)}[\"${node.label.replace(/\"/g, "'")}\"]`), ...[...rig.edges].sort((a, b) => a.id.localeCompare(b.id)).map((edge) => `  ${safe(edge.source)} -->|${(edge.label ?? edge.kind).replace(/[|]/g, "/")}| ${safe(edge.target)}`)];
   return `${lines.join("\n")}\n`;
 }
 

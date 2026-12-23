@@ -34,10 +34,10 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | ELKjs-/Dagre-Auto-Layout | Teilweise | ELKjs-Layered-Auto-Layout ist im Viewer verfügbar; Dagre, Gruppenlayout und persistierte Layout-Positionen fehlen noch. |
 | Gruppen / Cluster / Infrastruktur-View | Teilweise | Gruppen mit `group_id`, Position/Größe und sichtbaren Canvas-Containern vorhanden; echtes Parent-/Child-Nesting und editierbare Gruppen fehlen noch. |
 | Workflow-/Datenfluss-View | Teilweise | Eigener Workflow-View mit gerichteten Kanten, Sequenznummern sowie animierten Daten-/Tool-Flüssen; Swimlanes, Kontrollschritte und vollständige Workflow-Modelle fehlen noch. |
-| RAG-Pattern-Erkennung | Offen | RAG-Fixture vorhanden, aber keine automatische Naive-/Hybrid-/CRAG-/GraphRAG-/Agentic-RAG-Klassifikation. |
+| RAG-Pattern-Erkennung | Teilweise | Core erkennt heuristisch Naive RAG, Hybrid RAG, CRAG, GraphRAG und Agentic RAG; Training/konfigurierbare Regeln und vollständige Kontrollflussanalyse fehlen noch. |
 | Governance / Policy Checks | Teilweise | Versionierte Basisregeln und Web-Findings vorhanden; kein YAML-Regelwerk, kein Audit-Trail, keine Owner-/Review-Historie und keine vollständige Anti-Pattern-Abdeckung. |
 | JSON-/YAML-Export | Teilweise | Rig-/Governance-nahe Ausgaben vorhanden; vollständiger schema-konformer Exportpfad aus jedem UI-Zustand fehlt. |
-| Mermaid-Export | Offen | Nicht implementiert. |
+| Mermaid-Export | Teilweise | Deterministischer `flowchart TD`-Export und Web-Download vorhanden; komplexe Gruppen-/Workflow-Semantik fehlt noch. |
 | SVG-/PNG-Export | Offen | Nicht implementiert. |
 | Browser-E2E | Offen | Nur Build-Smoke-Test; kein echter Chromium-/Playwright-E2E-Lauf. |
 | CI | Erledigt | GitHub-Actions-Workflow und lokaler `pnpm verify` vorhanden; der Remote-CI-Lauf wurde nicht separat beobachtet. |

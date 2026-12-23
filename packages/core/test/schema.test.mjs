@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluatePolicies, redactPublic } from "../dist/index.js";
+import { detectRagPatterns, evaluatePolicies, exportMermaid, redactPublic } from "../dist/index.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,4 +61,14 @@ test("all canonical example rigs satisfy the runtime contract", () => {
       assert.ok(rig.nodes.some((node) => node.id === edge.target), `${name}: missing target`);
     }
   }
+});
+
+test("RAG detection identifies the hybrid fixture and Mermaid export is stable", () => {
+  const rig = JSON.parse(fs.readFileSync(path.join(root, "examples/rag-rig.json"), "utf8"));
+  const patterns = detectRagPatterns(rig);
+  assert.ok(patterns.some((match) => match.pattern === "hybrid-rag" && match.confidence === "high"));
+  const mermaid = exportMermaid(rig);
+  assert.match(mermaid, /^flowchart TD/);
+  assert.match(mermaid, /query -->.*vector/);
+  assert.equal(mermaid, exportMermaid(rig));
 });
