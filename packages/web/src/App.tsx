@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Background, Controls, MiniMap, ReactFlow, type Node, type Edge } from "@xyflow/react";
 import { diffRigs, type Rig, type RigNode } from "@showmyrig/core";
+import { compileFullPrompt, compileSnippet, type PromptFormat, type PromptKind } from "@showmyrig/prompt-compiler";
 
 const example = "/openclaw-rig.json";
 const layers = ["infra", "platform", "network", "storage", "iam", "observability", "agent", "workflow", "data", "governance"] as const;
@@ -20,11 +21,15 @@ export function App() {
   const [ist, setIst] = useState<Rig>(emptyRig);
   const [soll, setSoll] = useState<Rig>(emptyRig);
   const [mode, setMode] = useState<ViewMode>("ist");
+  const [promptOpen, setPromptOpen] = useState(false);
+  const [promptKind, setPromptKind] = useState<PromptKind>("full");
+  const [promptFormat, setPromptFormat] = useState<PromptFormat>("markdown");
   const [enabled, setEnabled] = useState(() => new Set<string>(layers));
   const [selected, setSelected] = useState<RigNode | undefined>();
   const diff = useMemo(() => diffRigs(ist, soll), [ist, soll]);
   const rig = mode === "ist" ? ist : soll;
   const flow = useMemo(() => toFlow(rig, enabled, mode === "diff" ? diff : undefined), [rig, enabled, mode, diff]);
+  const prompt = useMemo(() => promptKind === "snippet" ? compileSnippet({ ist, soll, diff }) : compileFullPrompt({ ist, soll, diff }, promptFormat), [ist, soll, diff, promptKind, promptFormat]);
 
   async function load(url: string) { const response = await fetch(url); const next = await response.json() as Rig; setIst(next); setSoll({ ...next, meta: { ...next.meta, state: "soll" }, nodes: next.nodes.map((node) => ({ ...node, attributes: { ...node.attributes }, position: { ...node.position } })), edges: next.edges.map((edge) => ({ ...edge })) }); setMode("ist"); setSelected(undefined); }
   function importFile(file: File | undefined) { if (!file) return; const reader = new FileReader(); reader.onload = () => { const next = JSON.parse(String(reader.result)) as Rig; setIst(next); setSoll({ ...next, meta: { ...next.meta, state: "soll" } }); setMode("ist"); }; reader.readAsText(file); }
@@ -32,12 +37,15 @@ export function App() {
   function updateSelectedLabel(label: string) { if (!selected || mode !== "soll") return; setSoll((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === selected.id ? { ...node, label } : node) })); setSelected((current) => current ? { ...current, label } : current); }
   function addNode() { if (mode !== "soll") return; const id = `node-new-${soll.nodes.length + 1}`; const node: RigNode = { id, type: "generic_workload", label: "New component", layer: "platform", privacy_classification: "internal", position: { x: 80 + soll.nodes.length * 30, y: 300 } }; setSoll((current) => ({ ...current, nodes: [...current.nodes, node] })); setSelected(node); }
   function removeSelected() { if (!selected || mode !== "soll") return; setSoll((current) => ({ ...current, nodes: current.nodes.filter((node) => node.id !== selected.id), edges: current.edges.filter((edge) => edge.source !== selected.id && edge.target !== selected.id) })); setSelected(undefined); }
+  async function copyPrompt() { await navigator.clipboard?.writeText(prompt); }
+  function downloadPrompt() { const extension = promptKind === "snippet" || promptFormat === "markdown" ? "md" : "xml"; const blob = new Blob([prompt], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `showmyrig-${promptKind}.${extension}`; link.click(); URL.revokeObjectURL(url); }
   function toggle(layer: string) { setEnabled((current) => { const next = new Set(current); next.has(layer) ? next.delete(layer) : next.add(layer); return next; }); }
 
   return <main className="app">
     <header><div><span className="eyebrow">LOCAL-FIRST ARCHITECTURE CANVAS</span><h1>ShowMyRig</h1><p>{rig.meta.name} · {mode.toUpperCase()} · {rig.meta.mode}</p></div><label className="import">Import Rig JSON<input type="file" accept="application/json,.json" onChange={(event) => importFile(event.target.files?.[0])} /></label></header>
-    <section className="toolbar"><button onClick={() => load(example)}>Load OpenClaw example</button><button onClick={forkSoll}>Fork IST → SOLL</button><button className={mode === "diff" ? "active-tab" : ""} onClick={() => setMode("diff")}>Show diff</button><span>{rig.nodes.length} nodes · {rig.edges.length} edges</span>{mode === "soll" && <><button onClick={addNode}>+ Node</button><button onClick={removeSelected} disabled={!selected}>Remove selected</button></>}<div className="layers">{layers.map((layer) => <button className={enabled.has(layer) ? "layer active" : "layer"} key={layer} onClick={() => toggle(layer)}>{layer}</button>)}</div></section>
+    <section className="toolbar"><button onClick={() => load(example)}>Load OpenClaw example</button><button onClick={forkSoll}>Fork IST → SOLL</button><button className={mode === "diff" ? "active-tab" : ""} onClick={() => setMode("diff")}>Show diff</button><button onClick={() => setPromptOpen((open) => !open)}>Export prompt</button><span>{rig.nodes.length} nodes · {rig.edges.length} edges</span>{mode === "soll" && <><button onClick={addNode}>+ Node</button><button onClick={removeSelected} disabled={!selected}>Remove selected</button></>}<div className="layers">{layers.map((layer) => <button className={enabled.has(layer) ? "layer active" : "layer"} key={layer} onClick={() => toggle(layer)}>{layer}</button>)}</div></section>
     {mode === "diff" && <div className="diff-summary"><b>IST → SOLL:</b><span className="added">+ {diff.added.length} added</span><span className="modified">~ {diff.modified.length} modified</span><span className="removed">− {diff.removed.length} removed</span><button onClick={() => setMode("soll")}>Edit SOLL</button></div>}
+    {promptOpen && <section className="prompt-panel"><div className="prompt-head"><div><h2>AI-agent execution prompt</h2><p>Deterministically compiled from the current IST/SOLL model and diff.</p></div><div className="prompt-controls"><select value={promptKind} onChange={(event) => setPromptKind(event.target.value as PromptKind)}><option value="full">Full prompt</option><option value="snippet">Prompt snippet</option></select><select value={promptFormat} onChange={(event) => setPromptFormat(event.target.value as PromptFormat)} disabled={promptKind === "snippet"}><option value="markdown">Markdown</option><option value="xml">XML</option></select><button onClick={copyPrompt}>Copy</button><button onClick={downloadPrompt}>Download</button></div></div><pre className="prompt-preview">{prompt}</pre></section>}
     <section className="workspace"><div className="canvas"><ReactFlow nodes={flow.nodes} edges={flow.edges} fitView onNodeClick={(_, node) => setSelected(rig.nodes.find((item) => item.id === node.id))}><Background /><Controls /><MiniMap /></ReactFlow></div><aside><h2>Node inspector</h2>{selected ? <><div className="node-title" style={{ borderColor: color(selected.layer) }}>{mode === "soll" ? <input value={selected.label} onChange={(event) => updateSelectedLabel(event.target.value)} /> : selected.label}</div><dl><dt>Type</dt><dd>{selected.type}</dd><dt>Layer</dt><dd>{selected.layer}</dd><dt>Provider</dt><dd>{selected.provider ?? "—"}</dd><dt>Privacy</dt><dd>{selected.privacy_classification}</dd></dl><pre>{JSON.stringify(selected.attributes ?? {}, null, 2)}</pre></> : <p className="muted">Select a node to inspect its canonical data.</p>}</aside></section>
   </main>;
 }
