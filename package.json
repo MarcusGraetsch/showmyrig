@@ -8,11 +8,13 @@
     "test": "corepack pnpm -r test",
     "typecheck": "corepack pnpm -r typecheck",
     "verify": "corepack pnpm build && corepack pnpm typecheck && corepack pnpm test",
-    "release:check": "node scripts/release-check.mjs"
+    "release:check": "node scripts/release-check.mjs",
+    "e2e": "corepack pnpm exec playwright test"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.10.5",
+    "@playwright/test": "^1.49.1",
     "typescript": "^5.7.2"
   }
 }
