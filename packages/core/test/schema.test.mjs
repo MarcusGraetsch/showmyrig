@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { redactPublic } from "../dist/index.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,4 +25,15 @@ test("OpenClaw example has valid graph references and no secrets", () => {
     assert.ok(ids.has(edge.target));
   }
   assert.doesNotMatch(JSON.stringify(example), /password|token|secret|BEGIN [A-Z ]+ KEY/i);
+});
+
+test("public redaction returns a pre-share diff with before and after values", () => {
+  const rig = JSON.parse(fs.readFileSync(path.join(root, "examples/openclaw-rig.json"), "utf8"));
+  rig.nodes[0].attributes = { internal_ip: "10.20.30.40", api_token: "secret-token" };
+  rig.nodes[0].privacy_classification = "internal";
+  const result = redactPublic(rig, "fixture-seed");
+  assert.equal(result.rig.meta.mode, "public");
+  assert.ok(result.diff.some((entry) => entry.path.endsWith("internal_ip") && entry.before === "10.20.30.40" && entry.after !== entry.before));
+  assert.ok(result.diff.some((entry) => entry.path.endsWith("api_token") && entry.action === "masked"));
+  assert.equal(JSON.stringify(result.rig).includes("secret-token"), false);
 });

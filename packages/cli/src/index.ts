@@ -40,4 +40,28 @@ export function scanKubernetes(documents: unknown[], source = "kubernetes"): Par
   return base(`Kubernetes · ${source}`, nodes, edges);
 }
 
+function configuredEntries(value: unknown): Array<[string, RecordValue]> {
+  if (Array.isArray(value)) return value.map((entry, index) => [text(asRecord(entry).name, text(asRecord(entry).id, `item-${index + 1}`)), asRecord(entry)] as [string, RecordValue]);
+  return Object.entries(asRecord(value)).map(([name, entry]) => [name, asRecord(entry)]);
+}
+function scanHarness(document: unknown, source: string, harness: "openclaw" | "hermes"): Partial<Rig> {
+  const root = asRecord(document), nodes: RigNode[] = [], edges: RigEdge[] = [], prefix = `${source}:${harness}`;
+  const runtimeId = `${prefix}:runtime`;
+  nodes.push(node(runtimeId, "ai_harness", harness === "openclaw" ? "OpenClaw" : "Hermes", "agent", harness, {}));
+  const groups = harness === "openclaw" ? [["agents", "agent"], ["skills", "skill"], ["models", "llm_endpoint"], ["mcp", "mcp_server"]] : [["profiles", "agent"], ["agents", "agent"], ["tools", "tool"], ["models", "llm_endpoint"], ["memory", "memory"]];
+  for (const [key, type] of groups) {
+    for (const [name, entry] of configuredEntries(root[key])) {
+      const id = `${prefix}:${key}:${name}`;
+      const provider = text(entry.provider, text(entry.type, harness));
+      const attributes: RecordValue = {};
+      if (typeof entry.version === "string") attributes.version = entry.version;
+      nodes.push(node(id, type, name, type === "memory" || type === "llm_endpoint" ? "data" : "agent", provider, attributes));
+      edges.push(edge(`${runtimeId}:uses:${id}`, runtimeId, id, type === "tool" || type === "mcp_server" ? "tool_call" : "configured_for"));
+    }
+  }
+  return base(`${harness} configuration · ${source}`, nodes, edges);
+}
+export function scanOpenClaw(document: unknown, source = "openclaw"): Partial<Rig> { return scanHarness(document, source, "openclaw"); }
+export function scanHermes(document: unknown, source = "hermes"): Partial<Rig> { return scanHarness(document, source, "hermes"); }
+
 export const scanners: Scanner[] = [];

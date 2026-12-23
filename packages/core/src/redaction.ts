@@ -1,7 +1,8 @@
 import type { Rig, RigEdge, RigNode } from "./index.js";
 
 export interface RedactionChange { path: string; action: "pseudonymized" | "removed" | "masked" }
-export interface RedactionResult { rig: Rig; changes: RedactionChange[] }
+export interface PreShareDiffEntry extends RedactionChange { before: unknown; after: unknown }
+export interface RedactionResult { rig: Rig; changes: RedactionChange[]; diff: PreShareDiffEntry[] }
 
 const SECRET_KEY = /(token|secret|password|passwd|authorization|credential|private.?key|api.?key|tenant.?id)/i;
 const SENSITIVE_KEY = /(host|hostname|domain|ip|address|path|url|endpoint)/i;
@@ -24,27 +25,29 @@ function redactString(value: string, seed: string, key: string): { value: string
   if (SENSITIVE_KEY.test(key) && output === value && value.length > 0) output = pseudonym(value, seed, "value");
   return { value: output, changed: output !== value, action: "pseudonymized" };
 }
-function redactValue(value: unknown, seed: string, key: string, path: string, changes: RedactionChange[]): unknown {
+function redactValue(value: unknown, seed: string, key: string, path: string, record: (path: string, action: RedactionChange["action"], before: unknown, after: unknown) => void): unknown {
   if (typeof value === "string") {
     const result = redactString(value, seed, key);
-    if (result.changed) changes.push({ path, action: result.action });
+    if (result.changed) record(path, result.action, value, result.value);
     return result.value;
   }
-  if (Array.isArray(value)) return value.map((item, index) => redactValue(item, seed, key, `${path}[${index}]`, changes));
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, redactValue(child, seed, childKey, `${path}.${childKey}`, changes)]));
+  if (Array.isArray(value)) return value.map((item, index) => redactValue(item, seed, key, `${path}[${index}]`, record));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([childKey, child]) => [childKey, redactValue(child, seed, childKey, `${path}.${childKey}`, record)]));
   return value;
 }
 
 export function redactPublic(rig: Rig, seed = rig.meta.privacy_seed ?? "showmyrig"): RedactionResult {
   const changes: RedactionChange[] = [];
+  const diff: PreShareDiffEntry[] = [];
+  const record = (path: string, action: RedactionChange["action"], before: unknown, after: unknown) => { changes.push({ path, action }); diff.push({ path, action, before, after }); };
   const nodeIds = new Map(rig.nodes.map(node => [node.id, pseudonym(node.id, seed, "node")]));
   const nodes: RigNode[] = rig.nodes.map((node, index) => {
-    const attributes = node.privacy_classification === "secret" ? {} : redactValue(node.attributes ?? {}, seed, "attributes", `nodes[${index}].attributes`, changes) as Record<string, unknown>;
-    if (node.privacy_classification === "secret" && Object.keys(node.attributes ?? {}).length) changes.push({ path: `nodes[${index}].attributes`, action: "removed" });
+    const attributes = node.privacy_classification === "secret" ? {} : redactValue(node.attributes ?? {}, seed, "attributes", `nodes[${index}].attributes`, record) as Record<string, unknown>;
+    if (node.privacy_classification === "secret" && Object.keys(node.attributes ?? {}).length) record(`nodes[${index}].attributes`, "removed", node.attributes, {});
     const label = redactString(node.label, seed, "label");
-    if (label.changed) changes.push({ path: `nodes[${index}].label`, action: label.action });
+    if (label.changed) record(`nodes[${index}].label`, label.action, node.label, label.value);
     return { ...node, id: nodeIds.get(node.id)!, label: label.value, attributes, privacy_classification: node.privacy_classification === "secret" ? "confidential" : node.privacy_classification };
   });
   const edges: RigEdge[] = rig.edges.map(edge => ({ ...edge, id: pseudonym(edge.id, seed, "edge"), source: nodeIds.get(edge.source) ?? pseudonym(edge.source, seed, "node"), target: nodeIds.get(edge.target) ?? pseudonym(edge.target, seed, "node"), label: edge.label ? redactString(edge.label, seed, "label").value : edge.label, protocol: edge.protocol ? redactString(edge.protocol, seed, "protocol").value : edge.protocol }));
-  return { rig: { ...rig, meta: { ...rig.meta, mode: "public", privacy_seed: undefined }, nodes, edges }, changes };
+  return { rig: { ...rig, meta: { ...rig.meta, mode: "public", privacy_seed: undefined }, nodes, edges }, changes, diff };
 }

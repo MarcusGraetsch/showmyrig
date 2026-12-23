@@ -19,7 +19,7 @@ export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: Priv
 export interface RigDiff { added: string[]; modified: string[]; removed: string[]; unchanged: string[] }
 export interface ValidationIssue { path: string; message: string }
 export { redactPublic } from "./redaction.js";
-export type { RedactionChange, RedactionResult } from "./redaction.js";
+export type { PreShareDiffEntry, RedactionChange, RedactionResult } from "./redaction.js";
 
 export function validateRig(rig: unknown): rig is Rig {
   return validateRigDetailed(rig).length === 0;
