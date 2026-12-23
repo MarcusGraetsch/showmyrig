@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import fs from "node:fs/promises";
 
 test("loads a local rig and supports IST/SOLL editing", async ({ page }) => {
   await page.goto("/");
@@ -31,4 +32,43 @@ test("switches to workflow view and exposes graph exports", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Download Mermaid" })).toBeVisible();
   await expect(page.getByRole("button", { name: "SVG" })).toBeVisible();
   await expect(page.getByRole("button", { name: "PNG" })).toBeVisible();
+});
+
+test("downloads valid SVG, PNG, prompt and public JSON artifacts", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Load OpenClaw example" }).click();
+  const [svgDownload] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "SVG" }).click()]);
+  assertFilename(svgDownload.suggestedFilename(), "showmyrig-architecture.svg");
+  const svg = await fs.readFile(await svgDownload.path(), "utf8");
+  expect(svg).toContain("<svg");
+  expect(svg).toContain("Local cluster");
+
+  const [pngDownload] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "PNG" }).click()]);
+  assertFilename(pngDownload.suggestedFilename(), "showmyrig-architecture.png");
+  const png = await fs.readFile(await pngDownload.path());
+  expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+
+  await page.getByRole("button", { name: "Export prompt" }).click();
+  const [promptDownload] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download" }).click()]);
+  assertFilename(promptDownload.suggestedFilename(), "showmyrig-full.md");
+  expect(await fs.readFile(await promptDownload.path(), "utf8")).toContain("ShowMyRig execution prompt");
+
+  await page.getByRole("button", { name: "Public share review" }).click();
+  await page.getByRole("checkbox").check();
+  const [publicDownload] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download public JSON" }).click()]);
+  assertFilename(publicDownload.suggestedFilename(), "showmyrig-public.json");
+  expect(JSON.parse(await fs.readFile(await publicDownload.path(), "utf8")).meta.mode).toBe("public");
+});
+
+function assertFilename(actual: string, expected: string) { expect(actual).toBe(expected); }
+
+test.describe("mobile viewer", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("keeps core controls usable on a mobile viewport", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Load OpenClaw example" }).click();
+    await page.getByRole("button", { name: "Workflow view" }).click();
+    await expect(page.getByRole("button", { name: "Export prompt" })).toBeVisible();
+    await expect(page.getByText("Detected RAG:")).toBeVisible();
+  });
 });
