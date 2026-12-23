@@ -58,7 +58,9 @@
       "properties": {
         "id": { "type": "string" }, "label": { "type": "string" },
         "layer": { "enum": ["infra", "platform", "network", "storage", "iam", "observability", "agent", "workflow", "data", "governance"] },
-        "privacy_classification": { "$ref": "#/$defs/classification" }, "parent_id": { "type": "string" }
+        "privacy_classification": { "$ref": "#/$defs/classification" }, "parent_id": { "type": "string" },
+        "position": { "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+        "width": { "type": "number", "minimum": 100 }, "height": { "type": "number", "minimum": 80 }
       }
     },
     "governance": {

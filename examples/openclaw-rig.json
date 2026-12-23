@@ -1,13 +1,17 @@
 {
   "meta": { "name": "OpenClaw local example", "schema_version": "1.0.0", "mode": "private", "state": "ist", "privacy_seed": "example-only" },
   "nodes": [
-    { "id": "cluster-local", "type": "k8s_cluster", "label": "Local cluster", "layer": "platform", "provider": "kubernetes", "privacy_classification": "internal", "position": { "x": 0, "y": 0 } },
-    { "id": "agent-openclaw", "type": "ai_harness", "label": "OpenClaw", "layer": "agent", "provider": "openclaw", "privacy_classification": "internal", "position": { "x": 320, "y": 0 } },
+    { "id": "cluster-local", "type": "k8s_cluster", "label": "Local cluster", "layer": "platform", "provider": "kubernetes", "group_id": "cluster-group", "privacy_classification": "internal", "position": { "x": 30, "y": 80 } },
+    { "id": "agent-openclaw", "type": "ai_harness", "label": "OpenClaw", "layer": "agent", "provider": "openclaw", "group_id": "agent-group", "privacy_classification": "internal", "position": { "x": 320, "y": 80 } },
     { "id": "model-local", "type": "llm_endpoint", "label": "Local inference", "layer": "infra", "provider": "self-hosted", "privacy_classification": "confidential", "position": { "x": 640, "y": 0 } }
   ],
   "edges": [
     { "id": "cluster-agent", "source": "cluster-local", "target": "agent-openclaw", "kind": "deployed_on", "direction": "unidirectional", "privacy_classification": "internal" },
     { "id": "agent-model", "source": "agent-openclaw", "target": "model-local", "kind": "inference", "protocol": "http", "direction": "unidirectional", "privacy_classification": "internal" }
+  ],
+  "groups": [
+    { "id": "cluster-group", "label": "Kubernetes platform", "layer": "platform", "privacy_classification": "internal", "position": { "x": 0, "y": 0 }, "width": 260, "height": 240 },
+    { "id": "agent-group", "label": "Agent execution", "layer": "agent", "privacy_classification": "internal", "position": { "x": 290, "y": 0 }, "width": 260, "height": 240 }
   ],
   "governance": { "policies": [], "owners": ["local operator"], "compliance_tags": [] }
 }

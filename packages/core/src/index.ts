@@ -16,7 +16,7 @@ export interface RigEdge {
   attributes?: Record<string, unknown>;
   privacy_classification: PrivacyClassification;
 }
-export interface RigGroup { id: string; label: string; layer: Layer; privacy_classification: PrivacyClassification; parent_id?: string }
+export interface RigGroup { id: string; label: string; layer: Layer; privacy_classification: PrivacyClassification; parent_id?: string; position?: { x: number; y: number }; width?: number; height?: number }
 export interface GovernancePolicy { id: string; name: string; status: "compliant" | "non_compliant" | "unknown" | "not_applicable"; severity: "low" | "medium" | "high" | "critical" }
 export interface Governance { policies: GovernancePolicy[]; owners: string[]; compliance_tags: string[]; last_reviewed?: string }
 export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: PrivacyMode; state: RigState; timestamp?: string; privacy_seed?: string }; nodes: RigNode[]; edges: RigEdge[]; groups?: RigGroup[]; governance: Governance }

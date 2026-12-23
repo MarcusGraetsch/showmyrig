@@ -32,7 +32,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | Prompt Snippet | Teilweise | Deterministisches Delta-Snippet vorhanden; UI-/CLI-Scope-Selektion für `k8s`, `rag` und andere Teildomänen fehlt. |
 | React-/xyflow-Canvas | Teilweise | Lokaler Canvas, Layer-Filter, Inspector, Node hinzufügen/entfernen und Label-Edit vorhanden. |
 | ELKjs-/Dagre-Auto-Layout | Teilweise | ELKjs-Layered-Auto-Layout ist im Viewer verfügbar; Dagre, Gruppenlayout und persistierte Layout-Positionen fehlen noch. |
-| Gruppen / Cluster / Infrastruktur-View | Offen | Keine echten Sub-Canvas-Gruppen oder Cluster-Nesting-Modelle. |
+| Gruppen / Cluster / Infrastruktur-View | Teilweise | Gruppen mit `group_id`, Position/Größe und sichtbaren Canvas-Containern vorhanden; echtes Parent-/Child-Nesting und editierbare Gruppen fehlen noch. |
 | Workflow-/Datenfluss-View | Offen | Keine separate Workflow-Ansicht, animierten Flüsse oder nummerierten Sequenzen. |
 | RAG-Pattern-Erkennung | Offen | RAG-Fixture vorhanden, aber keine automatische Naive-/Hybrid-/CRAG-/GraphRAG-/Agentic-RAG-Klassifikation. |
 | Governance / Policy Checks | Teilweise | Versionierte Basisregeln und Web-Findings vorhanden; kein YAML-Regelwerk, kein Audit-Trail, keine Owner-/Review-Historie und keine vollständige Anti-Pattern-Abdeckung. |
