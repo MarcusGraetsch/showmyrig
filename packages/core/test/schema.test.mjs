@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { redactPublic } from "../dist/index.js";
+import { evaluatePolicies, redactPublic } from "../dist/index.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,4 +36,17 @@ test("public redaction returns a pre-share diff with before and after values", (
   assert.ok(result.diff.some((entry) => entry.path.endsWith("internal_ip") && entry.before === "10.20.30.40" && entry.after !== entry.before));
   assert.ok(result.diff.some((entry) => entry.path.endsWith("api_token") && entry.action === "masked"));
   assert.equal(JSON.stringify(result.rig).includes("secret-token"), false);
+});
+
+test("governance policies report deterministic infrastructure risks", () => {
+  const rig = JSON.parse(fs.readFileSync(path.join(root, "examples/openclaw-rig.json"), "utf8"));
+  rig.meta.mode = "public";
+  rig.nodes[1].type = "ai_harness";
+  rig.nodes[2].type = "llm_endpoint";
+  rig.edges[1].protocol = "http";
+  const findings = evaluatePolicies(rig);
+  assert.ok(findings.some((finding) => finding.rule === "agent-guardrails-required" && finding.severity === "critical"));
+  assert.ok(findings.some((finding) => finding.rule === "public-inference-auth"));
+  assert.ok(findings.some((finding) => finding.rule === "no-insecure-http"));
+  assert.deepEqual(findings.map((finding) => finding.id), [...findings].sort((a, b) => a.id.localeCompare(b.id)).map((finding) => finding.id));
 });

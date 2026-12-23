@@ -18,8 +18,24 @@ export interface Governance { policies: GovernancePolicy[]; owners: string[]; co
 export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: PrivacyMode; state: RigState; timestamp?: string; privacy_seed?: string }; nodes: RigNode[]; edges: RigEdge[]; governance: Governance }
 export interface RigDiff { added: string[]; modified: string[]; removed: string[]; unchanged: string[] }
 export interface ValidationIssue { path: string; message: string }
+export interface PolicyFinding { id: string; rule: string; severity: "low" | "medium" | "high" | "critical"; message: string; node_id?: string; edge_id?: string }
 export { redactPublic } from "./redaction.js";
 export type { PreShareDiffEntry, RedactionChange, RedactionResult } from "./redaction.js";
+
+export function evaluatePolicies(rig: Rig): PolicyFinding[] {
+  const findings: PolicyFinding[] = [];
+  const nodes = new Map(rig.nodes.map((node) => [node.id, node]));
+  for (const edge of rig.edges) {
+    if (edge.protocol?.toLowerCase() === "http") findings.push({ id: `policy-http-${edge.id}`, rule: "no-insecure-http", severity: "high", message: "HTTP edge has no transport security guarantee.", edge_id: edge.id });
+  }
+  for (const node of rig.nodes) {
+    if (["agent", "ai_harness"].includes(node.type) && !node.attributes?.guardrail_profile) findings.push({ id: `policy-guardrail-${node.id}`, rule: "agent-guardrails-required", severity: "critical", message: "Agent or harness has no declared guardrail profile.", node_id: node.id });
+    if (node.type === "llm_endpoint" && rig.meta.mode === "public" && !node.attributes?.auth && !node.attributes?.authorization) findings.push({ id: `policy-inference-auth-${node.id}`, rule: "public-inference-auth", severity: "critical", message: "Public inference endpoint has no declared authorization.", node_id: node.id });
+    if (rig.meta.mode === "public" && node.privacy_classification === "secret") findings.push({ id: `policy-secret-public-${node.id}`, rule: "no-secret-public", severity: "critical", message: "Secret-classified node remains in public mode.", node_id: node.id });
+  }
+  for (const finding of findings) if (finding.node_id && !nodes.has(finding.node_id)) finding.message = "Policy finding references an unavailable node.";
+  return findings.sort((a, b) => a.id.localeCompare(b.id));
+}
 
 export function validateRig(rig: unknown): rig is Rig {
   return validateRigDetailed(rig).length === 0;
