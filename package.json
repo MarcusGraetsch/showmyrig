@@ -6,7 +6,8 @@
   "scripts": {
     "build": "corepack pnpm -r build",
     "test": "corepack pnpm -r test",
-    "typecheck": "corepack pnpm -r typecheck"
+    "typecheck": "corepack pnpm -r typecheck",
+    "verify": "corepack pnpm build && corepack pnpm typecheck && corepack pnpm test"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

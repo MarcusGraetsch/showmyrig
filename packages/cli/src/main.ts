@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import process from "node:process";
 import { loadAll } from "js-yaml";
 import { writeFile } from "node:fs/promises";
-import { redactPublic, type Rig } from "@showmyrig/core";
+import { redactPublic, validateRigDetailed, type Rig } from "@showmyrig/core";
 import { scanCompose, scanHermes, scanKubernetes, scanOpenClaw } from "./index.js";
 
 function options(args: string[]): { output?: string; diffOutput?: string; seed?: string; publicMode: boolean } {
@@ -21,6 +21,11 @@ async function emit(value: unknown, output?: string): Promise<void> {
   if (output) await writeFile(output, text, { encoding: "utf8", flag: "wx" });
   else process.stdout.write(text);
 }
+function validRig(value: unknown): Rig {
+  const issues = validateRigDetailed(value);
+  if (issues.length) throw new Error(`Rig validation failed: ${issues.map((issue) => `${issue.path || "$"} ${issue.message}`).join("; ")}`);
+  return value as Rig;
+}
 async function main(argv: string[]): Promise<number> {
   const command = argv[0];
   const kind = command === "scan" ? argv[1] : undefined;
@@ -31,7 +36,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const config = options(rest);
   if (command === "redact") {
-    const privateRig = JSON.parse(await readFile(file, "utf8")) as Rig;
+    const privateRig = validRig(JSON.parse(await readFile(file, "utf8")));
     const result = redactPublic(privateRig, config.seed);
     await emit(result.rig, config.output);
     if (config.diffOutput) await emit(result.diff, config.diffOutput);
@@ -40,7 +45,8 @@ async function main(argv: string[]): Promise<number> {
   const text = await readFile(file, "utf8");
   const documents = loadAll(text);
   const scanned = kind === "compose" ? scanCompose(documents[0], file) : kind === "openclaw" ? scanOpenClaw(documents[0], file) : kind === "hermes" ? scanHermes(documents[0], file) : scanKubernetes(documents, file);
-  const result = config.publicMode ? redactPublic(scanned as Rig, config.seed) : { rig: scanned, diff: [] };
+  const privateRig = validRig(scanned);
+  const result = config.publicMode ? redactPublic(privateRig, config.seed) : { rig: privateRig, diff: [] };
   await emit(result.rig, config.output);
   if (config.diffOutput) await emit(result.diff, config.diffOutput);
   return 0;
