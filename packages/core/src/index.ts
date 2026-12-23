@@ -18,23 +18,38 @@ export interface Governance { policies: GovernancePolicy[]; owners: string[]; co
 export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: PrivacyMode; state: RigState; timestamp?: string; privacy_seed?: string }; nodes: RigNode[]; edges: RigEdge[]; governance: Governance }
 export interface RigDiff { added: string[]; modified: string[]; removed: string[]; unchanged: string[] }
 export interface ValidationIssue { path: string; message: string }
-export interface PolicyFinding { id: string; rule: string; severity: "low" | "medium" | "high" | "critical"; message: string; node_id?: string; edge_id?: string }
+export interface PolicyFinding { id: string; rule: string; severity: "low" | "medium" | "high" | "critical"; message: string; node_id?: string; edge_id?: string; policy_version?: string }
+export const POLICY_VERSION = "1.0.0";
 export { redactPublic } from "./redaction.js";
 export type { PreShareDiffEntry, RedactionChange, RedactionResult } from "./redaction.js";
 
 export function evaluatePolicies(rig: Rig): PolicyFinding[] {
   const findings: PolicyFinding[] = [];
+  const add = (finding: Omit<PolicyFinding, "policy_version">) => findings.push({ ...finding, policy_version: POLICY_VERSION });
   const nodes = new Map(rig.nodes.map((node) => [node.id, node]));
   for (const edge of rig.edges) {
-    if (edge.protocol?.toLowerCase() === "http") findings.push({ id: `policy-http-${edge.id}`, rule: "no-insecure-http", severity: "high", message: "HTTP edge has no transport security guarantee.", edge_id: edge.id });
+    if (edge.protocol?.toLowerCase() === "http") add({ id: `policy-http-${edge.id}`, rule: "no-insecure-http", severity: "high", message: "HTTP edge has no transport security guarantee.", edge_id: edge.id });
   }
   for (const node of rig.nodes) {
-    if (["agent", "ai_harness"].includes(node.type) && !node.attributes?.guardrail_profile) findings.push({ id: `policy-guardrail-${node.id}`, rule: "agent-guardrails-required", severity: "critical", message: "Agent or harness has no declared guardrail profile.", node_id: node.id });
-    if (node.type === "llm_endpoint" && rig.meta.mode === "public" && !node.attributes?.auth && !node.attributes?.authorization) findings.push({ id: `policy-inference-auth-${node.id}`, rule: "public-inference-auth", severity: "critical", message: "Public inference endpoint has no declared authorization.", node_id: node.id });
-    if (rig.meta.mode === "public" && node.privacy_classification === "secret") findings.push({ id: `policy-secret-public-${node.id}`, rule: "no-secret-public", severity: "critical", message: "Secret-classified node remains in public mode.", node_id: node.id });
+    if (["agent", "ai_harness"].includes(node.type) && !node.attributes?.guardrail_profile) add({ id: `policy-guardrail-${node.id}`, rule: "agent-guardrails-required", severity: "critical", message: "Agent or harness has no declared guardrail profile.", node_id: node.id });
+    if (node.type === "llm_endpoint" && rig.meta.mode === "public" && !node.attributes?.auth && !node.attributes?.authorization) add({ id: `policy-inference-auth-${node.id}`, rule: "public-inference-auth", severity: "critical", message: "Public inference endpoint has no declared authorization.", node_id: node.id });
+    if (rig.meta.mode === "public" && node.privacy_classification === "secret") add({ id: `policy-secret-public-${node.id}`, rule: "no-secret-public", severity: "critical", message: "Secret-classified node remains in public mode.", node_id: node.id });
   }
+  if (rig.governance.owners.length === 0) add({ id: "policy-governance-owner", rule: "governance-owner-required", severity: "medium", message: "Rig has no declared governance owner." });
+  if (!rig.governance.last_reviewed) add({ id: "policy-governance-review", rule: "governance-review-required", severity: "medium", message: "Rig has no recorded governance review date." });
   for (const finding of findings) if (finding.node_id && !nodes.has(finding.node_id)) finding.message = "Policy finding references an unavailable node.";
   return findings.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function serializeGovernance(governance: Governance, findings: PolicyFinding[] = [], format: "json" | "yaml" = "json"): string {
+  const payload = { policy_version: POLICY_VERSION, governance, findings: [...findings].sort((a, b) => a.id.localeCompare(b.id)) };
+  if (format === "json") return `${JSON.stringify(payload, null, 2)}\n`;
+  const lines = [`policy_version: ${POLICY_VERSION}`, "governance:", `  owners: [${governance.owners.map((owner) => JSON.stringify(owner)).join(", ")}]`, `  compliance_tags: [${governance.compliance_tags.map((tag) => JSON.stringify(tag)).join(", ")}]`, "  policies:"];
+  for (const policy of [...governance.policies].sort((a, b) => a.id.localeCompare(b.id))) lines.push(`    - id: ${JSON.stringify(policy.id)}`, `      name: ${JSON.stringify(policy.name)}`, `      status: ${policy.status}`, `      severity: ${policy.severity}`);
+  if (governance.last_reviewed) lines.push(`  last_reviewed: ${JSON.stringify(governance.last_reviewed)}`);
+  lines.push("findings:");
+  for (const finding of payload.findings) lines.push(`  - id: ${JSON.stringify(finding.id)}`, `    rule: ${JSON.stringify(finding.rule)}`, `    severity: ${finding.severity}`, `    message: ${JSON.stringify(finding.message)}`);
+  return `${lines.join("\n")}\n`;
 }
 
 export function validateRig(rig: unknown): rig is Rig {
