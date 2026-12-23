@@ -1,1 +1,1 @@
-{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "src", "outDir": "dist" }, "include": ["src/**/*.ts"] }
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": ".", "outDir": "dist", "module": "ESNext", "moduleResolution": "Bundler", "jsx": "react-jsx", "noEmit": true, "lib": ["ES2022", "DOM", "DOM.Iterable"] }, "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"] }

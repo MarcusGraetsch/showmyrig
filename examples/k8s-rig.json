@@ -1,0 +1,13 @@
+{
+  "meta": { "name": "Kubernetes platform example", "schema_version": "1.0.0", "mode": "private", "state": "ist" },
+  "nodes": [
+    { "id": "k8s", "type": "k8s_cluster", "label": "Kubernetes cluster", "layer": "platform", "provider": "kubernetes", "privacy_classification": "internal", "position": { "x": 0, "y": 80 } },
+    { "id": "cilium", "type": "cni", "label": "Cilium network", "layer": "network", "provider": "cilium", "privacy_classification": "internal", "position": { "x": 300, "y": 0 } },
+    { "id": "inference", "type": "workload", "label": "Inference workload", "layer": "infra", "privacy_classification": "internal", "position": { "x": 300, "y": 160 } }
+  ],
+  "edges": [
+    { "id": "k8s-cilium", "source": "k8s", "target": "cilium", "kind": "network", "protocol": "ebpf", "privacy_classification": "internal" },
+    { "id": "k8s-inference", "source": "k8s", "target": "inference", "kind": "deployed_on", "privacy_classification": "internal" }
+  ],
+  "governance": { "policies": [], "owners": ["platform team"], "compliance_tags": [] }
+}

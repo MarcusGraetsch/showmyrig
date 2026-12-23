@@ -1,0 +1,13 @@
+{
+  "meta": { "name": "Hermes local example", "schema_version": "1.0.0", "mode": "private", "state": "ist" },
+  "nodes": [
+    { "id": "hermes-runtime", "type": "ai_harness", "label": "Hermes agent loop", "layer": "agent", "provider": "hermes", "privacy_classification": "internal", "position": { "x": 0, "y": 80 } },
+    { "id": "mcp-tools", "type": "mcp_server", "label": "Local MCP tools", "layer": "agent", "privacy_classification": "internal", "position": { "x": 320, "y": 0 } },
+    { "id": "memory-store", "type": "vector_db", "label": "Memory store", "layer": "data", "provider": "qdrant", "privacy_classification": "confidential", "position": { "x": 320, "y": 160 } }
+  ],
+  "edges": [
+    { "id": "hermes-tools", "source": "hermes-runtime", "target": "mcp-tools", "kind": "tool_call", "protocol": "mcp", "privacy_classification": "internal" },
+    { "id": "hermes-memory", "source": "hermes-runtime", "target": "memory-store", "kind": "memory", "protocol": "grpc", "privacy_classification": "internal" }
+  ],
+  "governance": { "policies": [], "owners": ["local operator"], "compliance_tags": [] }
+}
