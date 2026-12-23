@@ -26,7 +26,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | Kubernetes Scanner | Teilweise | YAML-Ressourcen, Replikas, Service-Typ und begrenzte Owner-Edges; keine vollständige Spec-Abdeckung, Selector-/UID-/Storage-/GitOps-Semantik fehlt. |
 | OpenClaw-/Hermes-Importer | Teilweise | Strukturmarker, Namen, Provider und Versionen; keine versionsspezifische Config-Abdeckung und kein Laufzeit-/Unreachable-Modell. |
 | Terraform-State-Import | Offen | Nicht implementiert. |
-| Deterministische Redaction | Teilweise | Deterministische IDs, IP-/Host-/Secret-Masking und Pre-Share-Diff vorhanden; Regex-/Klassifikator-Matrix ist noch nicht vollständig gegen IPv6, Pfade, URLs, JWTs, Tenant-IDs und Re-Identifikation abgesichert. |
+| Deterministische Redaction | Teilweise | Deterministische IDs, IP-/Host-/Secret-Masking, Pre-Share-Diff und eine Testmatrix für IPv4, IPv6, interne Hosts, Pfade, URLs, JWTs, Tokens und Tenant-IDs vorhanden; vollständige DLP-/Re-Identifikationsgarantie bleibt ausgeschlossen. |
 | Public Share Review | Erledigt | Side-by-side-Diff, Bestätigung und Public-JSON-Download vorhanden. |
 | Prompt Full-Prompt | Erledigt | Markdown/XML mit IST, SOLL, Delta, Governance, Findings, Guardrails und Akzeptanzkriterien. |
 | Prompt Snippet | Teilweise | Deterministisches Delta-Snippet vorhanden; UI-/CLI-Scope-Selektion für `k8s`, `rag` und andere Teildomänen fehlt. |
