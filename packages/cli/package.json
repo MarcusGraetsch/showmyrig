@@ -4,5 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit", "test": "node --test test/*.test.mjs" },
-  "dependencies": { "@showmyrig/core": "workspace:*" }
+  "bin": { "showmyrig": "dist/main.js" },
+  "dependencies": { "@showmyrig/core": "workspace:*", "js-yaml": "^4.1.0" }
 }
