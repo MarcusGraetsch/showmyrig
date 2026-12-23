@@ -5,17 +5,21 @@ export type Layer = "infra" | "platform" | "network" | "storage" | "iam" | "obse
 
 export interface RigNode {
   id: string; type: string; label: string; layer: Layer; provider?: string;
+  group_id?: string;
   attributes?: Record<string, unknown>; privacy_classification: PrivacyClassification;
   position: { x: number; y: number };
 }
 export interface RigEdge {
   id: string; source: string; target: string; kind: string;
   direction?: "unidirectional" | "bidirectional"; label?: string; protocol?: string;
+  flow?: "network" | "data" | "control" | "tool_call" | "gitops_sync" | "deployment" | "dependency" | "unknown";
+  attributes?: Record<string, unknown>;
   privacy_classification: PrivacyClassification;
 }
+export interface RigGroup { id: string; label: string; layer: Layer; privacy_classification: PrivacyClassification; parent_id?: string }
 export interface GovernancePolicy { id: string; name: string; status: "compliant" | "non_compliant" | "unknown" | "not_applicable"; severity: "low" | "medium" | "high" | "critical" }
 export interface Governance { policies: GovernancePolicy[]; owners: string[]; compliance_tags: string[]; last_reviewed?: string }
-export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: PrivacyMode; state: RigState; timestamp?: string; privacy_seed?: string }; nodes: RigNode[]; edges: RigEdge[]; governance: Governance }
+export interface Rig { meta: { name: string; schema_version: "1.0.0"; mode: PrivacyMode; state: RigState; timestamp?: string; privacy_seed?: string }; nodes: RigNode[]; edges: RigEdge[]; groups?: RigGroup[]; governance: Governance }
 export interface RigDiff { added: string[]; modified: string[]; removed: string[]; unchanged: string[] }
 export interface ValidationIssue { path: string; message: string }
 export interface PolicyFinding { id: string; rule: string; severity: "low" | "medium" | "high" | "critical"; message: string; node_id?: string; edge_id?: string; policy_version?: string }
@@ -69,6 +73,7 @@ export function validateRigDetailed(rig: unknown): ValidationIssue[] {
   }
   if (!Array.isArray(value.nodes)) issue("nodes", "must be an array");
   if (!Array.isArray(value.edges)) issue("edges", "must be an array");
+  if (value.groups !== undefined && !Array.isArray(value.groups)) issue("groups", "must be an array");
   if (!value.governance) issue("governance", "is required");
   else {
     if (!Array.isArray(value.governance.policies)) issue("governance.policies", "must be an array");
@@ -98,6 +103,15 @@ export function validateRigDetailed(rig: unknown): ValidationIssue[] {
     if (typeof edge.source !== "string" || !ids.has(edge.source)) issue(`${path}.source`, "must reference an existing node");
     if (typeof edge.target !== "string" || !ids.has(edge.target)) issue(`${path}.target`, "must reference an existing node");
     if (typeof edge.kind !== "string" || !edge.kind) issue(`${path}.kind`, "must be a non-empty string");
+  }
+  if (Array.isArray(value.groups)) {
+    const groupIds = new Set<string>();
+    for (const [index, group] of value.groups.entries()) {
+      const path = `groups[${index}]`;
+      if (!group || typeof group !== "object" || typeof group.id !== "string" || !group.id || typeof group.label !== "string" || typeof group.layer !== "string") { issue(path, "must contain id, label and layer"); continue; }
+      if (groupIds.has(group.id)) issue(`${path}.id`, "must be unique"); else groupIds.add(group.id);
+    }
+    for (const [index, node] of value.nodes.entries()) if (node.group_id && !groupIds.has(node.group_id)) issue(`nodes[${index}].group_id`, "must reference an existing group");
   }
   return issues;
 }

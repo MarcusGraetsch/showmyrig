@@ -20,7 +20,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 |---|---|---|
 | Local-First / Zero-Telemetry | Erledigt | Browser-/CLI-Berechnungen lokal, kein Backend und keine Tracking-SDKs. |
 | Monorepo `core` / `cli` / `prompt-compiler` / `web` | Erledigt | Vier Packages, pnpm-Lockfile, Build-/Typecheck-/Test-Skripte und CI vorhanden. |
-| Kanonisches `rig.schema.json` | Teilweise | Schema und Runtime-Validierung vorhanden; die Spec beschreibt zusätzlich eine reichere `meta.ist`/`meta.soll`-Struktur, die aktuell als `meta.state` modelliert ist. |
+| Kanonisches `rig.schema.json` | Teilweise | Schema und Runtime-Validierung vorhanden; optionale Gruppen, `group_id`, Edge-Flows und Edge-Attribute ergänzt. Die Spec beschreibt zusätzlich eine reichere `meta.ist`/`meta.soll`-Struktur, die aktuell als `meta.state` modelliert ist. |
 | IST-/SOLL-Fork und Node-Diff | Teilweise | Fork, Added/Modified/Removed und einfache SOLL-Edits vorhanden; vollständiger Edge-/Gruppen-/Layout-Diff fehlt. |
 | Docker Compose Scanner | Teilweise | Services, Images und explizite `depends_on`-Kanten; Volumes, Networks, Env-Referenzen und Unsupported-Wrapper fehlen. |
 | Kubernetes Scanner | Teilweise | YAML-Ressourcen, Replikas, Service-Typ und begrenzte Owner-Edges; keine vollständige Spec-Abdeckung, Selector-/UID-/Storage-/GitOps-Semantik fehlt. |
@@ -31,7 +31,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | Prompt Full-Prompt | Erledigt | Markdown/XML mit IST, SOLL, Delta, Governance, Findings, Guardrails und Akzeptanzkriterien. |
 | Prompt Snippet | Teilweise | Deterministisches Delta-Snippet vorhanden; UI-/CLI-Scope-Selektion für `k8s`, `rag` und andere Teildomänen fehlt. |
 | React-/xyflow-Canvas | Teilweise | Lokaler Canvas, Layer-Filter, Inspector, Node hinzufügen/entfernen und Label-Edit vorhanden. |
-| ELKjs-/Dagre-Auto-Layout | Offen | Keine ELKjs-/Dagre-Integration. |
+| ELKjs-/Dagre-Auto-Layout | Teilweise | ELKjs-Layered-Auto-Layout ist im Viewer verfügbar; Dagre, Gruppenlayout und persistierte Layout-Positionen fehlen noch. |
 | Gruppen / Cluster / Infrastruktur-View | Offen | Keine echten Sub-Canvas-Gruppen oder Cluster-Nesting-Modelle. |
 | Workflow-/Datenfluss-View | Offen | Keine separate Workflow-Ansicht, animierten Flüsse oder nummerierten Sequenzen. |
 | RAG-Pattern-Erkennung | Offen | RAG-Fixture vorhanden, aber keine automatische Naive-/Hybrid-/CRAG-/GraphRAG-/Agentic-RAG-Klassifikation. |
@@ -52,8 +52,8 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 ## Empfohlene Reihenfolge
 
 1. Schema v1.1 mit vollständiger IST/SOLL-, Edge-, Flow-, Governance- und Export-Semantik.
-2. Core-Redaction-Testmatrix für alle geforderten Leak-Klassen.
-3. Web-Auto-Layout, Gruppen und Workflow-/Datenfluss-Ansichten.
+2. Core-Redaction-Testmatrix für alle geforderten Leak-Klassen. (Grundmatrix erledigt; DLP-/Re-Identifikationsgrenzen bleiben.)
+3. Web-Gruppenmodell und Workflow-/Datenfluss-Ansichten.
 4. Mermaid/SVG/PNG-Exporte.
 5. RAG-Pattern-Erkennung und Governance-Regeldateien.
 6. Browser-E2E und anschließender Release `0.7.0`.

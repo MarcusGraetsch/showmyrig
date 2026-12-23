@@ -20,6 +20,7 @@
     },
     "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
     "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+    "groups": { "type": "array", "items": { "$ref": "#/$defs/group" } },
     "governance": { "$ref": "#/$defs/governance" }
   },
   "$defs": {
@@ -33,6 +34,7 @@
         "label": { "type": "string", "minLength": 1 },
         "layer": { "enum": ["infra", "platform", "network", "storage", "iam", "observability", "agent", "workflow", "data", "governance"] },
         "provider": { "type": "string" },
+        "group_id": { "type": "string" },
         "attributes": { "type": "object" },
         "privacy_classification": { "$ref": "#/$defs/classification" },
         "position": { "type": "object", "additionalProperties": false, "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
@@ -45,7 +47,18 @@
         "id": { "type": "string", "minLength": 1 }, "source": { "type": "string" }, "target": { "type": "string" },
         "kind": { "type": "string", "minLength": 1 }, "direction": { "enum": ["unidirectional", "bidirectional"] },
         "label": { "type": "string" }, "protocol": { "type": "string" },
+        "flow": { "enum": ["network", "data", "control", "tool_call", "gitops_sync", "deployment", "dependency", "unknown"] },
+        "attributes": { "type": "object" },
         "privacy_classification": { "$ref": "#/$defs/classification" }
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "layer", "privacy_classification"],
+      "properties": {
+        "id": { "type": "string" }, "label": { "type": "string" },
+        "layer": { "enum": ["infra", "platform", "network", "storage", "iam", "observability", "agent", "workflow", "data", "governance"] },
+        "privacy_classification": { "$ref": "#/$defs/classification" }, "parent_id": { "type": "string" }
       }
     },
     "governance": {
