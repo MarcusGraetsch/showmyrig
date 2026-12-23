@@ -33,7 +33,7 @@ Die vollständige Spezifikation ist jedoch noch nicht umgesetzt. Besonders offen
 | React-/xyflow-Canvas | Teilweise | Lokaler Canvas, Layer-Filter, Inspector, Node hinzufügen/entfernen und Label-Edit vorhanden. |
 | ELKjs-/Dagre-Auto-Layout | Teilweise | ELKjs-Layered-Auto-Layout ist im Viewer verfügbar; Dagre, Gruppenlayout und persistierte Layout-Positionen fehlen noch. |
 | Gruppen / Cluster / Infrastruktur-View | Teilweise | Gruppen mit `group_id`, Position/Größe und sichtbaren Canvas-Containern vorhanden; echtes Parent-/Child-Nesting und editierbare Gruppen fehlen noch. |
-| Workflow-/Datenfluss-View | Offen | Keine separate Workflow-Ansicht, animierten Flüsse oder nummerierten Sequenzen. |
+| Workflow-/Datenfluss-View | Teilweise | Eigener Workflow-View mit gerichteten Kanten, Sequenznummern sowie animierten Daten-/Tool-Flüssen; Swimlanes, Kontrollschritte und vollständige Workflow-Modelle fehlen noch. |
 | RAG-Pattern-Erkennung | Offen | RAG-Fixture vorhanden, aber keine automatische Naive-/Hybrid-/CRAG-/GraphRAG-/Agentic-RAG-Klassifikation. |
 | Governance / Policy Checks | Teilweise | Versionierte Basisregeln und Web-Findings vorhanden; kein YAML-Regelwerk, kein Audit-Trail, keine Owner-/Review-Historie und keine vollständige Anti-Pattern-Abdeckung. |
 | JSON-/YAML-Export | Teilweise | Rig-/Governance-nahe Ausgaben vorhanden; vollständiger schema-konformer Exportpfad aus jedem UI-Zustand fehlt. |

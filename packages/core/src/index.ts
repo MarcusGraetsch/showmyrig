@@ -13,6 +13,7 @@ export interface RigEdge {
   id: string; source: string; target: string; kind: string;
   direction?: "unidirectional" | "bidirectional"; label?: string; protocol?: string;
   flow?: "network" | "data" | "control" | "tool_call" | "gitops_sync" | "deployment" | "dependency" | "unknown";
+  sequence?: number;
   attributes?: Record<string, unknown>;
   privacy_classification: PrivacyClassification;
 }

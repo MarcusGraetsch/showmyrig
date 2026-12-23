@@ -8,11 +8,11 @@
     { "id": "llm", "type": "llm_endpoint", "label": "Answer model", "layer": "agent", "privacy_classification": "confidential", "position": { "x": 780, "y": 80 } }
   ],
   "edges": [
-    { "id": "query-vector", "source": "query", "target": "vector", "kind": "retrieval", "privacy_classification": "internal" },
-    { "id": "query-bm25", "source": "query", "target": "bm25", "kind": "retrieval", "privacy_classification": "internal" },
-    { "id": "vector-rerank", "source": "vector", "target": "rerank", "kind": "rank_fusion", "privacy_classification": "internal" },
-    { "id": "bm25-rerank", "source": "bm25", "target": "rerank", "kind": "rank_fusion", "privacy_classification": "internal" },
-    { "id": "rerank-llm", "source": "rerank", "target": "llm", "kind": "generation", "privacy_classification": "internal" }
+    { "id": "query-vector", "source": "query", "target": "vector", "kind": "retrieval", "flow": "data", "sequence": 1, "privacy_classification": "internal" },
+    { "id": "query-bm25", "source": "query", "target": "bm25", "kind": "retrieval", "flow": "data", "sequence": 1, "privacy_classification": "internal" },
+    { "id": "vector-rerank", "source": "vector", "target": "rerank", "kind": "rank_fusion", "flow": "data", "sequence": 2, "privacy_classification": "internal" },
+    { "id": "bm25-rerank", "source": "bm25", "target": "rerank", "kind": "rank_fusion", "flow": "data", "sequence": 2, "privacy_classification": "internal" },
+    { "id": "rerank-llm", "source": "rerank", "target": "llm", "kind": "generation", "flow": "control", "sequence": 3, "privacy_classification": "internal" }
   ],
   "governance": { "policies": [], "owners": ["AI engineering"], "compliance_tags": [] }
 }

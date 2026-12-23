@@ -48,6 +48,7 @@
         "kind": { "type": "string", "minLength": 1 }, "direction": { "enum": ["unidirectional", "bidirectional"] },
         "label": { "type": "string" }, "protocol": { "type": "string" },
         "flow": { "enum": ["network", "data", "control", "tool_call", "gitops_sync", "deployment", "dependency", "unknown"] },
+        "sequence": { "type": "integer", "minimum": 1 },
         "attributes": { "type": "object" },
         "privacy_classification": { "$ref": "#/$defs/classification" }
       }
