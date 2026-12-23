@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+- Replaced the legacy Python/embedded-JavaScript prototype with a schema-first pnpm monorepo.
+- Added canonical Rig schema, validation, deterministic diff and public redaction with pre-share diff.
+- Added React/xyflow local viewer with IST/SOLL editing, governance findings and Public Share Review.
+- Added deterministic Markdown/XML execution prompts and prompt snippets.
+- Added read-only Docker Compose, Kubernetes, OpenClaw and Hermes configuration scanners.
+- Added JSON/YAML governance exports, CLI private/public workflows and CI verification.
+
 ## Unreleased
 - Private inventory contract now distinguishes complete technical collection
   from restrictive public sharing.

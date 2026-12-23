@@ -14,13 +14,12 @@ ShowMyRig is for AI operators and enthusiasts who want to understand and selecti
 ## Local checks
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 -m showmyrig.build --source demo-vm=examples/demo-vm.json --source demo-k8s=examples/demo-k8s.json -o demo.html --force
-node tests/test-share.cjs /tmp/share-test
-node tests/smoke-ui.cjs demo.html
+corepack pnpm install --frozen-lockfile
+corepack pnpm verify
+corepack pnpm release:check
 ```
 
-When changing the UI, also test the generated HTML in an actual browser. Include desktop/mobile screenshots made from synthetic data only.
+When changing the UI, test the production Vite build in an actual browser when available. Use synthetic data only.
 
 For a new collector, explain the exact read-only API calls, permissions, retained fields, evidence type and coverage limits. Never add credential discovery, unsolicited network scanning or access to Secret resources.
 
